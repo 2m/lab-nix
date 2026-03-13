@@ -18,8 +18,6 @@
   # Enables the generation of /boot/extlinux/extlinux.conf
   boot.loader.generic-extlinux-compatible.enable = true;
 
-  time.timeZone = "Europe/Vilnius";
-
   system.stateVersion = "25.11";
 
   vars.fqdn = "lab-rpi.2m.lt";
