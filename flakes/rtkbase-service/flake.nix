@@ -9,7 +9,7 @@
   outputs =
     { ... }@inputs:
     {
-      nixosModules.default = import ../../modules/services/rtkbase.nix;
+      nixosModules.default = import ../../modules/rtkbase/deefault.nix;
     }
     // inputs.flake-utils.lib.eachDefaultSystem (system: {
       formatter = inputs.nixpkgs.legacyPackages.${system}.nixfmt-tree;
