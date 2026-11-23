@@ -9,4 +9,5 @@
   vars.username = "martynas";
   vars.kind = "workstation";
   vars.platform = "aarch64-darwin";
+  vars.homeStateVersion = "25.11";
 }

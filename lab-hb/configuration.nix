@@ -25,6 +25,7 @@
     ../modules/network.nix
     ./vars.nix
     ../nixos
+    ../home-manager/init.nix
   ];
 
   # Use the systemd-boot EFI boot loader.
@@ -178,34 +179,5 @@
         "--keep-yearly 1"
       ];
     };
-  };
-
-  users.users.${config.vars.username} = {
-    isNormalUser = true;
-    openssh.authorizedKeys.keys = config.vars.authorizedKeys;
-    extraGroups = [
-      "wheel"
-    ];
-  };
-
-  home-manager = {
-    users."${config.vars.username}" =
-      { ... }:
-      {
-        imports = [
-          ./vars.nix
-          ../home-manager
-          ../home-manager/nix-darwin-compatibility.nix
-        ];
-
-        home = {
-          username = config.vars.username;
-          homeDirectory = "/home/${config.vars.username}";
-          # The state version is required and should stay at the version you originally installed.
-          stateVersion = "25.11";
-        };
-      };
-
-    backupFileExtension = "before-home-manager";
   };
 }

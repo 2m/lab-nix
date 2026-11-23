@@ -5,8 +5,8 @@
   ...
 }:
 {
-  programs = {
-    niri = lib.mkIf (config.vars.is.workstation && config.vars.is.linux) {
+  programs = lib.optionalAttrs (config.vars.is.workstation && config.vars.is.linux) {
+    niri = {
       enable = true;
       settings = {
         prefer-no-csd = true;

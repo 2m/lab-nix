@@ -1,10 +1,11 @@
-{ pkgs, config, lib, ... }:
+{ pkgs, config, ... }:
 
 {
   imports = [
     ./vars.nix
     ./nix-darwin-compatibility.nix
     ../nixos
+    ../home-manager/init.nix
   ];
 
   determinateNix = {
@@ -164,29 +165,5 @@
         ctrl + shift - 0x1B : yabai -m window --space 11
       '';
     };
-  };
-
-  users.users."${config.vars.username}".home = "/Users/${config.vars.username}";
-
-  home-manager = {
-    users."${config.vars.username}" =
-      { ... }:
-      {
-        imports = [
-          ./vars.nix
-          ./home-manager
-          ../home-manager
-          ../home-manager/nix-darwin-compatibility.nix
-        ];
-
-        home = {
-          username = config.vars.username;
-          homeDirectory = "/Users/${config.vars.username}";
-          # The state version is required and should stay at the version you originally installed.
-          stateVersion = "25.11";
-        };
-      };
-
-    backupFileExtension = "before-home-manager";
   };
 }
