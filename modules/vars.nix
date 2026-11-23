@@ -30,6 +30,12 @@
       description = "Architecture string (e.g. \"x86_64-linux\", \"aarch64-darwin\") of this machine";
     };
 
+    homeStateVersion = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Home Manager state version for this machine (should stay at the version originally installed)";
+    };
+
     # --------------
     #  Derived vars
     # --------------
@@ -68,6 +74,15 @@
       ];
       default = if lib.hasSuffix "-linux" config.vars.platform then "linux" else "darwin";
       description = "OS of this machine, derived from platform. Never set manually.";
+      readOnly = true;
+    };
+
+    homeDir = lib.mkOption {
+      type = lib.types.str;
+      default =
+        let suffix = if config.vars.is.darwin then "/Users" else "/home";
+        in "${suffix}/${config.vars.username}";
+      description = "Home directory of the main user";
       readOnly = true;
     };
 
