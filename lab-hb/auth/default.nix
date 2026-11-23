@@ -1,4 +1,19 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  dexWeb = pkgs.applyPatches {
+    name = "dex-web-${config.services.dex.package.version}";
+    src = "${config.services.dex.package}/share/web";
+    patches = [ ./dex-web.patch ];
+    postPatch = ''
+      cp -r --no-preserve=mode ${./dex-web}/. .
+    '';
+  };
+in
 {
   options = {
     services.oauth2-proxy.port = lib.mkOption {
@@ -25,7 +40,7 @@
             config.file = "/var/lib/dex/dex.db";
           };
           web.http = "127.0.0.1:5556";
-          frontend.dir = "${./dex-web}";
+          frontend.dir = "${dexWeb}";
           oauth2.skipApprovalScreen = true;
 
           staticClients = [
