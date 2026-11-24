@@ -9,4 +9,5 @@
   vars.username = "martynas";
   vars.kind = "server";
   vars.platform = "aarch64-linux";
+  vars.homeStateVersion = "26.11";
 }

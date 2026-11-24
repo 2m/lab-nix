@@ -41,6 +41,7 @@ in
   "atuin_key.age" = {
     publicKeys = users ++ [
       lab-hb
+      lab-rpi
       carla
     ];
     armor = true;

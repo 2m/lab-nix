@@ -12,6 +12,7 @@
     ../modules/network.nix
     ./vars.nix
     ../nixos
+    ../home-manager/init.nix
   ];
 
   # Use the extlinux boot loader. (NixOS wants to enable GRUB by default)

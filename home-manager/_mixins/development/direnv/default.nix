@@ -11,7 +11,7 @@
         enable = true;
       };
     };
-    devenv = {
+    devenv = lib.mkIf config.vars.is.workstation {
       enable = true;
     };
     zed-editor = lib.mkIf config.programs.zed-editor.enable {
