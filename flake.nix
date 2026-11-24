@@ -147,6 +147,7 @@
             {
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
+              home-manager.sharedModules = [ inputs.agenix.homeManagerModules.default ];
             }
             inputs.agenix.nixosModules.default
             inputs.mikrotik-exporter.nixosModules.default

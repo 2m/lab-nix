@@ -4,7 +4,7 @@
   pkgs,
   ...
 }:
-{
+lib.mkIf config.vars.is.workstation {
   home = {
     packages =
       with pkgs;
