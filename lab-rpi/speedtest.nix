@@ -14,7 +14,7 @@ in
   services.caddy = {
     package = pkgs.caddy.withPlugins {
       plugins = [ "github.com/aksdb/caddy-cgi/v2@v2.2.7" ];
-      hash = "sha256-qSiN+ZK93g+N4VBCOkfOnMp7aIPt/h1kLdSe3NPX1Zw=";
+      hash = "sha256-MIQQQNnGzZCr9h9/YeQa7TW8dcc7FXMDofFrmK6swj8=";
     };
     virtualHosts."https://speedtest.${config.vars.fqdn}".extraConfig = ''
       route {
