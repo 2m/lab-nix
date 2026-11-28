@@ -1,4 +1,114 @@
 { ... }:
+let
+  mkDnsEndpoint =
+    {
+      name,
+      ip,
+      queryName ? "2m.lt",
+      queryType ? "A",
+      interval ? "1m",
+    }:
+    {
+      inherit name interval;
+      group = "dns";
+      url = ip;
+      dns = {
+        query-name = queryName;
+        query-type = queryType;
+      };
+      conditions = [
+        "[CONNECTED] == true"
+        "[DNS_RCODE] == NOERROR"
+      ];
+      alerts = [
+        {
+          type = "custom";
+          description = "DNS lookup failed on ${name}";
+        }
+      ];
+    };
+
+  mkConnectionEndpoint =
+    {
+      name,
+      group,
+      url,
+      interval ? "1m",
+    }:
+    {
+      inherit
+        name
+        group
+        url
+        interval
+        ;
+      conditions = [
+        "[CONNECTED] == true"
+      ];
+      alerts = [
+        {
+          type = "custom";
+          description = "Connection failed for ${name}";
+        }
+      ];
+    };
+
+  mkIcmpEndpoint =
+    {
+      name,
+      group,
+      ip,
+      interval ? "1m",
+      ...
+    }:
+    mkConnectionEndpoint {
+      name = "${name} ICMP";
+      inherit group interval;
+      url = "icmp://${ip}";
+    };
+
+  mkTcpEndpoint =
+    {
+      name,
+      group,
+      ip,
+      port ? 443,
+      interval ? "1m",
+    }:
+    mkConnectionEndpoint {
+      name = "${name} TCP";
+      inherit group interval;
+      url = "tcp://${ip}:${toString port}";
+    };
+
+  dnsTargets = [
+    {
+      name = "Cloudflare";
+      ip = "1.1.1.1";
+    }
+    {
+      name = "Fastlink #1";
+      ip = "78.158.14.50";
+    }
+    {
+      name = "Fastlink #2";
+      ip = "78.158.0.5";
+    }
+  ];
+
+  connectionTargets = [
+    {
+      name = "store.steampowered.com";
+      group = "akamai";
+      ip = "23.197.162.109";
+    }
+    {
+      name = "the-button.com";
+      group = "iv";
+      ip = "194.135.87.149";
+    }
+  ];
+in
 {
   services.gatus = {
     enable = true;
@@ -29,128 +139,12 @@
           };
         };
       };
-      endpoints = [
-        {
-          name = "Cloudflare";
-          group = "dns";
-          url = "1.1.1.1";
-          interval = "1m";
-          dns = {
-            query-name = "2m.lt";
-            query-type = "A";
-          };
-          conditions = [
-            "[CONNECTED] == true"
-            "[DNS_RCODE] == NOERROR"
-          ];
-          alerts = [
-            {
-              type = "custom";
-              description = "DNS lookup failed on Cloudflare";
-            }
-          ];
-        }
-        {
-          name = "Fastlink #1";
-          group = "dns";
-          url = "78.158.14.50";
-          interval = "1m";
-          dns = {
-            query-name = "2m.lt";
-            query-type = "A";
-          };
-          conditions = [
-            "[CONNECTED] == true"
-            "[DNS_RCODE] == NOERROR"
-          ];
-          alerts = [
-            {
-              type = "custom";
-              description = "DNS lookup failed on Fastlink #1";
-            }
-          ];
-        }
-        {
-          name = "Fastlink #2";
-          group = "dns";
-          url = "78.158.0.5";
-          interval = "1m";
-          dns = {
-            query-name = "2m.lt";
-            query-type = "A";
-          };
-          conditions = [
-            "[CONNECTED] == true"
-            "[DNS_RCODE] == NOERROR"
-          ];
-          alerts = [
-            {
-              type = "custom";
-              description = "DNS lookup failed on Fastlink #2";
-            }
-          ];
-        }
-        {
-          name = "store.steampowered.com ICMP";
-          group = "akamai";
-          url = "icmp://23.197.162.109";
-          interval = "1m";
-          conditions = [
-            "[CONNECTED] == true"
-          ];
-          alerts = [
-            {
-              type = "custom";
-              description = "Connection failed for store.steampowered.com ICMP";
-            }
-          ];
-        }
-        {
-          name = "store.steampowered.com TCP";
-          group = "akamai";
-          url = "tcp://23.197.162.109:443";
-          interval = "1m";
-          conditions = [
-            "[CONNECTED] == true"
-          ];
-          alerts = [
-            {
-              type = "custom";
-              description = "Connection failed for store.steampowered.com TCP";
-            }
-          ];
-        }
-        {
-          name = "the-button.com ICMP";
-          group = "iv";
-          url = "icmp://194.135.87.149";
-          interval = "1m";
-          conditions = [
-            "[CONNECTED] == true"
-          ];
-          alerts = [
-            {
-              type = "custom";
-              description = "Connection failed for the-button.com ICMP";
-            }
-          ];
-        }
-        {
-          name = "the-button.com TCP";
-          group = "iv";
-          url = "tcp://194.135.87.149:443";
-          interval = "1m";
-          conditions = [
-            "[CONNECTED] == true"
-          ];
-          alerts = [
-            {
-              type = "custom";
-              description = "Connection failed for the-button.com TCP";
-            }
-          ];
-        }
-      ];
+      endpoints =
+        map mkDnsEndpoint dnsTargets
+        ++ builtins.concatMap (target: [
+          (mkIcmpEndpoint target)
+          (mkTcpEndpoint target)
+        ]) connectionTargets;
     };
   };
 }
