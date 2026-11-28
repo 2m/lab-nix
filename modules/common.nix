@@ -4,14 +4,7 @@
   time.timeZone = "Europe/Vilnius";
 
   environment.systemPackages = with pkgs; [
-    git # for pushing new nixos config
-    wget
-    jq
-    bc
-    bat
-    dua
-    btop
-    xh
+    git # for pushing initial nixos config
   ];
 
   nix.settings = {
