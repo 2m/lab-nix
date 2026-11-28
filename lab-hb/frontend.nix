@@ -65,6 +65,8 @@
           <dd>Home automation - esphome</dd>
           <dt><a href='https://music.${config.vars.fqdn}/'>https://music.${config.vars.fqdn}/</a></dt>
           <dd>Music player - Music Assistant</dd>
+          <dt><a href='https://status.${config.vars.fqdn}/'>https://status.${config.vars.fqdn}/</a></dt>
+          <dd>Service status - Gatus</dd>
         </dl>
       "
       ${config.vars.tlsConfig}
@@ -191,6 +193,10 @@
     '';
     virtualHosts."https://music.${config.vars.fqdn}".extraConfig = ''
       reverse_proxy http://localhost:${toString config.services.music-assistant.port}
+      ${config.vars.tlsConfig}
+    '';
+    virtualHosts."https://status.${config.vars.fqdn}".extraConfig = ''
+      reverse_proxy http://localhost:${toString config.services.gatus.settings.web.port}
       ${config.vars.tlsConfig}
     '';
   };

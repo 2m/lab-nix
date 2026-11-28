@@ -54,6 +54,17 @@
           scrape_interval = "60s";
           static_configs = [ { targets = [ "https://rss.lab.2m.lt/metrics" ]; } ];
         }
+        {
+          job_name = "gatus";
+          scrape_interval = "60s";
+          static_configs = [
+            {
+              targets = [
+                "http://127.0.0.1:${toString config.services.gatus.settings.web.port}/metrics"
+              ];
+            }
+          ];
+        }
       ];
     };
   };

@@ -13,6 +13,7 @@
     ./grafana.nix
     ./history.nix
     ./jellyfin.nix
+    ./monitoring.nix
     ./music.nix
     ./recipes.nix
     ./rss.nix
