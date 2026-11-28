@@ -12,6 +12,23 @@
         path = "/var/lib/gatus/data.db";
       };
       metrics = true;
+      alerting = {
+        custom = {
+          url = "https://hassio.kambarys.2m.lt/api/webhook/notification";
+          method = "POST";
+          headers = {
+            "Content-Type" = "application/json";
+          };
+          body = builtins.toJSON {
+            text = "[ALERT_TRIGGERED_OR_RESOLVED]: [ENDPOINT_NAME] - [ALERT_DESCRIPTION]";
+          };
+          default-alert = {
+            failure-threshold = 3;
+            success-threshold = 2;
+            send-on-resolved = true;
+          };
+        };
+      };
       endpoints = [
         {
           name = "Cloudflare DNS";
