@@ -34,6 +34,9 @@ let
       group,
       url,
       interval ? "1m",
+      conditions ? [
+        "[CONNECTED] == true"
+      ],
     }:
     {
       inherit
@@ -41,10 +44,8 @@ let
         group
         url
         interval
+        conditions
         ;
-      conditions = [
-        "[CONNECTED] == true"
-      ];
       alerts = [
         {
           type = "custom";
@@ -74,11 +75,30 @@ let
       ip,
       port ? 443,
       interval ? "1m",
+      ...
     }:
     mkConnectionEndpoint {
       name = "${name} TCP";
       inherit group interval;
       url = "tcp://${ip}:${toString port}";
+    };
+
+  mkHttpEndpoint =
+    {
+      name,
+      group,
+      scheme ? "https",
+      path ? "",
+      interval ? "1m",
+      ...
+    }:
+    mkConnectionEndpoint {
+      name = "${name} HTTP";
+      inherit group interval;
+      url = "${scheme}://${name}${path}";
+      conditions = [
+        "[STATUS] == 200"
+      ];
     };
 
   dnsTargets = [
@@ -144,6 +164,7 @@ in
         ++ builtins.concatMap (target: [
           (mkIcmpEndpoint target)
           (mkTcpEndpoint target)
+          (mkHttpEndpoint target)
         ]) connectionTargets;
     };
   };
