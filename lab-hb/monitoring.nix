@@ -127,6 +127,16 @@ let
       group = "iv";
       ip = "194.135.87.149";
     }
+    {
+      name = "dash.cloudflare.com";
+      group = "cloudflare";
+      ip = "104.17.111.184";
+    }
+    {
+      name = "google.lt";
+      group = "google";
+      ip = "142.251.98.94";
+    }
   ];
 in
 {
