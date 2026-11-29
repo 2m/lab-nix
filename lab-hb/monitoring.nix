@@ -97,7 +97,7 @@ let
       inherit group interval;
       url = "${scheme}://${name}${path}";
       conditions = [
-        "[STATUS] == 200"
+        "[STATUS] == any(200)"
       ];
     };
 
@@ -131,6 +131,7 @@ let
       name = "dash.cloudflare.com";
       group = "cloudflare";
       ip = "104.17.111.184";
+      interval = "2m";
     }
     {
       name = "google.lt";
