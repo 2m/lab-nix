@@ -13,6 +13,8 @@
       ]
       ++ lib.optionals config.programs.zed-editor.enable [
         yaml-language-server
+        yamlfmt
+        yamllint
       ];
   };
 
