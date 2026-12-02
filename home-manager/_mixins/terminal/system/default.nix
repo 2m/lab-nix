@@ -3,13 +3,15 @@
 }:
 {
   home = {
-    packages = [
-      pkgs.bat
-      pkgs.dua
-      pkgs.btop
-      pkgs.wget
-      pkgs.xh
-      pkgs.jq
+    packages =
+    with pkgs;
+    [
+      bat
+      dua
+      btop
+      wget
+      xh
+      jq
     ];
   };
 }
