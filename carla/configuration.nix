@@ -82,6 +82,11 @@
   # will be unavailable.
   nix.enable = false;
 
+  homebrew = {
+    enable = true;
+    onActivation.cleanup = "none"; # Keep manually installed brew packages untouched
+  };
+
   services = {
     yabai = {
       enable = true;
