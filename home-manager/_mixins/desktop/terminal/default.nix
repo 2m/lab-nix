@@ -27,6 +27,9 @@
             x = 2;
             y = 2;
           };
+        }
+        // lib.optionalAttrs config.vars.is.darwin {
+          option_as_alt = "OnlyLeft";
         };
         selection = {
           save_to_clipboard = false;
@@ -100,6 +103,48 @@
           ];
         };
       };
+    };
+
+    zellij = lib.mkIf config.vars.is.workstation {
+      enable = true;
+      settings = {
+        default_shell = "${pkgs.fish}/bin/fish";
+        default_layout = "compact";
+        theme = "gruvbox-dark";
+        pane_frames = false;
+        simplified_ui = true;
+        show_startup_tips = false;
+      };
+      extraConfig = ''
+        keybinds clear-defaults=true {
+          normal {
+            // Tabs
+            bind "Alt t" { NewTab; }
+            bind "Alt [" { GoToPreviousTab; }
+            bind "Alt ]" { GoToNextTab; }
+            bind "Alt 1" { GoToTab 1; }
+            bind "Alt 2" { GoToTab 2; }
+            bind "Alt 3" { GoToTab 3; }
+            bind "Alt 4" { GoToTab 4; }
+            bind "Alt 5" { GoToTab 5; }
+            bind "Alt 6" { GoToTab 6; }
+            bind "Alt 7" { GoToTab 7; }
+            bind "Alt 8" { GoToTab 8; }
+            bind "Alt 9" { GoToTab 9; }
+
+            // Splits
+            bind "Alt d" { NewPane "Down"; }
+            bind "Alt r" { NewPane "Right"; }
+            bind "Alt w" { CloseFocus; }
+
+            // Pane navigation
+            bind "Alt h" "Alt Left" { MoveFocus "Left"; }
+            bind "Alt j" "Alt Down" { MoveFocus "Down"; }
+            bind "Alt k" "Alt Up" { MoveFocus "Up"; }
+            bind "Alt l" "Alt Right" { MoveFocus "Right"; }
+          }
+        }
+      '';
     };
   };
 }

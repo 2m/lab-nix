@@ -129,7 +129,7 @@
 
         # toggle scratchpad terminal, launch if not running
         # dynamic title disabled, so fish would not change it
-        alt - space : yabai -m window --toggle term || open -n -a ${pkgs.alacritty}/Applications/Alacritty.app --args --title Scratchpad -o 'window.dynamic_title=false'
+        alt - space : yabai -m window --toggle term || open -n -a ${pkgs.alacritty}/Applications/Alacritty.app --args --title Scratchpad -o 'window.dynamic_title=false' -e ${pkgs.fish}/bin/fish -l -c 'exec ${pkgs.zellij}/bin/zellij attach -c scratchpad'
 
         # open project
         ctrl - p : ls ~/projects/ | ${pkgs.choose-gui}/bin/choose -p "open in vs code" | xargs -I % echo ~/projects/% | xargs /opt/homebrew/bin/code
