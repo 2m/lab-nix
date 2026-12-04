@@ -113,11 +113,23 @@
         active_window_opacity = "1.0";
         normal_window_opacity = "1.0";
       };
+      extraConfig = ''
+        # Recover any hidden scratchpads if yabai restarts (e.g. on darwin-rebuild)
+        yabai -m window --scratchpad recover
+
+        # Quake-style top half, centered with 1/4 width margin on each side: grid=rows:cols:start-x:start-y:width:height
+        yabai -m rule --add app="^Alacritty$" title="^Scratchpad$" scratchpad=term grid=2:4:1:0:2:1
+        yabai -m rule --apply
+      '';
     };
     skhd = {
       enable = true;
       skhdConfig = ''
         ctrl - return : open -n -a ${pkgs.alacritty}/Applications/Alacritty.app
+
+        # toggle scratchpad terminal, launch if not running
+        # dynamic title disabled, so fish would not change it
+        alt - space : yabai -m window --toggle term || open -n -a ${pkgs.alacritty}/Applications/Alacritty.app --args --title Scratchpad -o 'window.dynamic_title=false'
 
         # open project
         ctrl - p : ls ~/projects/ | ${pkgs.choose-gui}/bin/choose -p "open in vs code" | xargs -I % echo ~/projects/% | xargs /opt/homebrew/bin/code
