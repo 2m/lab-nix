@@ -1,17 +1,18 @@
 {
-  pkgs,
   config,
   lib,
   ...
 }:
 {
-  security.rtkit = lib.mkIf (config.vars.is.workstation && config.vars.is.linux) {
-    enable = true;
+  security = lib.optionalAttrs (config.vars.is.workstation && config.vars.is.linux) {
+    rtkit.enable = true;
   };
 
-  services.pipewire = lib.mkIf (config.vars.is.workstation && config.vars.is.linux) {
-    enable = true;
-    alsa.enable = true;
-    pulse.enable = true;
+  services = lib.optionalAttrs (config.vars.is.workstation && config.vars.is.linux) {
+    pipewire = {
+      enable = true;
+      alsa.enable = true;
+      pulse.enable = true;
+    };
   };
 }
