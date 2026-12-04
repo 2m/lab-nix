@@ -44,7 +44,7 @@
         lsp = {
           nixd = {
             settings = {
-              diagnostics = {
+              diagnostic = {
                 suppress = [ "sema-extra-with" ];
               };
             };
