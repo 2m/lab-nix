@@ -283,6 +283,22 @@
         "type": "github"
       }
     },
+    "galmon-service": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./flakes/galmon-service",
+        "type": "path"
+      },
+      "original": {
+        "path": "./flakes/galmon-service",
+        "type": "path"
+      },
+      "parent": []
+    },
     "git-hooks-nix": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -837,6 +853,7 @@
         "alacritty-theme": "alacritty-theme",
         "chirpstack": "chirpstack",
         "determinate": "determinate",
+        "galmon-service": "galmon-service",
         "home-manager": "home-manager",
         "intel-gpu-exporter": "intel-gpu-exporter",
         "jellarr": "jellarr",

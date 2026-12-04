@@ -43,6 +43,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    galmon-service = {
+      url = "./flakes/galmon-service";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     watcharr = {
       url = "./flakes/watcharr";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -200,9 +205,10 @@
             };
           };
         lab-rpi0 = inputs.nixpkgs.lib.nixosSystem {
-          system = "aarch64-linux";
           modules = [
             ./lab-rpi0/configuration.nix
+            inputs.rtkbase-service.nixosModules.default
+            inputs.galmon-service.nixosModules.default
           ];
           specialArgs = { inherit inputs; };
         };
