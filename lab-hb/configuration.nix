@@ -5,6 +5,7 @@
     ./auth
     ./archive.nix
     ./automation.nix
+    ./backup.nix
     ./books.nix
     ./esphome.nix
     ./filesync.nix
@@ -151,34 +152,4 @@
   };
 
   system.stateVersion = "25.11";
-
-  age.secrets.restic_password.file = ../secrets/restic_password.age;
-  age.secrets.restic_repository.file = ../secrets/restic_repository.age;
-
-  services.restic.backups = {
-    borgbase = {
-      initialize = true;
-      paths = [
-        "/var/lib"
-      ];
-      exclude = [
-        "/var/lib/docker"
-      ];
-      passwordFile = config.age.secrets.restic_password.path; # encryption
-      repositoryFile = config.age.secrets.restic_repository.path;
-
-      timerConfig = {
-        # when to backup
-        OnCalendar = "00:05";
-        RandomizedDelaySec = "5h";
-      };
-
-      pruneOpts = [
-        "--keep-daily 7"
-        "--keep-weekly 4"
-        "--keep-monthly 3"
-        "--keep-yearly 1"
-      ];
-    };
-  };
 }
