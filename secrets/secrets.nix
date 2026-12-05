@@ -15,6 +15,14 @@ in
     publicKeys = users ++ [ lab-hb ];
     armor = true;
   };
+  "restic_gdrive_password.age" = {
+    publicKeys = users ++ [ lab-hb ];
+    armor = true;
+  };
+  "rclone_gdrive.age" = {
+    publicKeys = users ++ [ lab-hb ];
+    armor = true;
+  };
   "cloudflare_token.age" = {
     publicKeys = users ++ [
       lab-hb
