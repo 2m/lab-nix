@@ -121,6 +121,7 @@
 
         # Float Finder because macOS native tabs are exposed as separate windows and break BSP tiling
         yabai -m rule --add app="^Finder$" manage=off
+        yabai -m rule --add app="^ForkLift$" manage=off
 
         yabai -m rule --apply
       '';
