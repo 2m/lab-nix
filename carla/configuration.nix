@@ -118,6 +118,10 @@
 
         # Quake-style top half, centered with 1/4 width margin on each side: grid=rows:cols:start-x:start-y:width:height
         yabai -m rule --add app="^Alacritty$" title="^Scratchpad$" scratchpad=term grid=2:4:1:0:2:1
+
+        # Float Finder because macOS native tabs are exposed as separate windows and break BSP tiling
+        yabai -m rule --add app="^Finder$" manage=off
+
         yabai -m rule --apply
       '';
     };
