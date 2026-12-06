@@ -114,6 +114,7 @@
         pane_frames = false;
         simplified_ui = true;
         show_startup_tips = false;
+        session_serialization = false;
       };
       extraConfig = ''
         keybinds clear-defaults=true {
