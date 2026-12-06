@@ -5,7 +5,10 @@
   ...
 }:
 {
-  programs.fish.enable = true; # puts fish in /etc/shells
+  programs.fish = {
+    enable = true; # puts fish in /etc/shells
+    useBabelfish = true; # translate bash to fish natively (perf improvement)
+  };
   users = lib.optionalAttrs config.vars.is.linux {
     defaultUserShell = pkgs.fish;
   };

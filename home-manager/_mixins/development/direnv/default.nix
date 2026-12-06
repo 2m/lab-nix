@@ -13,6 +13,10 @@
     };
     devenv = lib.mkIf config.vars.is.workstation {
       enable = true;
+
+      # disable fish integration for faster fish startup times
+      # rely on direnv + nix-direnv and project specific .envrc
+      enableFishIntegration = false;
     };
     zed-editor = lib.mkIf config.programs.zed-editor.enable {
       userSettings = {
