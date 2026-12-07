@@ -43,7 +43,7 @@
     authorizedKeys = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFdOC8PgQg6ZZG51pdVRFoihpD9a9D3e4gQKmDB/JVmh carla-31-03-2023"
+        (lib.removeSuffix "\n" (builtins.readFile ../home-manager/includes/id_ecdsa.pub))
       ];
       description = "Authorized SSH keys for this machine";
       readOnly = true;
