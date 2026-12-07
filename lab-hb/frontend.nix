@@ -205,7 +205,7 @@
 
   security.acme = {
     acceptTerms = true;
-    defaults.email = "self@2m.lt";
+    defaults.email = config.vars.email;
 
     certs."${config.vars.fqdn}" = {
       group = config.services.caddy.group;
