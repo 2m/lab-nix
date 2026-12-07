@@ -16,6 +16,7 @@
     ./jellyfin.nix
     ./monitoring.nix
     ./music.nix
+    ./photos.nix
     ./recipes.nix
     ./rss.nix
     ./search.nix
