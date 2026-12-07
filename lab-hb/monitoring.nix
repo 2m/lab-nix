@@ -140,10 +140,9 @@ let
       ip = "194.135.87.149";
     }
     {
-      name = "dash.cloudflare.com";
+      name = "icanhazip.com";
       group = "cloudflare";
-      ip = "104.17.111.184";
-      interval = "2m";
+      ip = "104.16.184.241";
     }
     {
       name = "google.lt";
