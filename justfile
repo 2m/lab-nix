@@ -9,10 +9,13 @@ repl host system:
 build package:
     nix-build -E 'with import <nixpkgs> {}; callPackage ./{{ package }}.nix {}'
 
-wip host system args="":
-    git ciaa
+push host system args="":
     git push {{ system }} --force
     just switch {{ host }} {{ system }} {{ args }}
+
+wip host system args="":
+    git ciaa
+    just push {{ host }} {{ system }} {{ args }}
 
 cleanup host:
     ssh root@{{ host }} -t 'nix-collect-garbage -d'
