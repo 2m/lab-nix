@@ -49,6 +49,13 @@
       readOnly = true;
     };
 
+    email = lib.mkOption {
+      type = lib.types.str;
+      default = "self@2m.lt";
+      description = "Email to be used for git and elsewhere";
+      readOnly = true;
+    };
+
     tlsConfig = lib.mkOption {
       type = lib.types.str;
       default = ''
