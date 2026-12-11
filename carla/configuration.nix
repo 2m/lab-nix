@@ -87,7 +87,10 @@
   };
 
   services = {
-    xquartz.enable = true;
+    xquartz = {
+      enable = true;
+      configureSsh = true;
+    };
     yabai = {
       enable = true;
       enableScriptingAddition = true;
