@@ -32,6 +32,8 @@ in
         "linux.fortuna.2m.lt" = {
           HostName = "linux.fortuna.2m.lt";
           User = "martynas";
+          ForwardX11 = true;
+          ForwardX11Trusted = true;
         };
 
         "eglute.local" = {
