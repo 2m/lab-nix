@@ -23,15 +23,19 @@ jobs:
 
       - name: Configure NixCI cache credentials
         id: nix-ci-auth
-        if: ${{ secrets.NIX_CI_NETRC != '' }}
         env:
           NIX_CI_NETRC: ${{ secrets.NIX_CI_NETRC }}
         run: |
+          if [ -z "$NIX_CI_NETRC" ]; then
+            echo "NIX_CI_NETRC secret not set, skipping NixCI cache configuration."
+            exit 0
+          fi
           NETRC_PATH="${{ runner.temp }}/nix-ci.netrc"
           install -m 600 /dev/null "$NETRC_PATH"
           printf '%s\n' "$NIX_CI_NETRC" > "$NETRC_PATH"
           curl --fail --silent --show-error --netrc-file "$NETRC_PATH" https://cache.nix-ci.com/nix-cache-info > /dev/null
           {
+            echo "configured=true"
             echo "extra-conf<<EOF"
             echo "extra-substituters = https://cache.nix-ci.com"
             echo "extra-trusted-public-keys = nix-ci:g3xV5BDTLtIBZr/A00IU1x0EtKKlb7YLgBN2SgYgM6A="
@@ -60,7 +64,7 @@ jobs:
           nix build --print-build-logs --out-link "${{ runner.temp }}/nix-results/out" "${targets[@]}"
 
       - name: Push to NixCI cache
-        if: ${{ secrets.NIX_CI_NETRC != '' && github.event_name != 'pull_request' }}
+        if: ${{ steps.nix-ci-auth.outputs.configured == 'true' && github.event_name != 'pull_request' }}
         run: |
           shopt -s nullglob
           results=("${{ runner.temp }}/nix-results"/out*)
