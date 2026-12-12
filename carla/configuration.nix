@@ -94,6 +94,16 @@
     yabai = {
       enable = true;
       enableScriptingAddition = true;
+      package = pkgs.yabai.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [
+          # Recover untracked windows (e.g. Firefox torn-off tabs) when they gain focus.
+          # Upstream issue: https://github.com/asmvik/yabai/issues/2837
+          (pkgs.fetchpatch {
+            url = "https://github.com/wcass77/yabai/commit/da729441fe6198ea9a0ca6b6940050fdb4b72f89.patch";
+            hash = "sha256-q7rD/2iAOWbREP0GT+M58C6Bi5Excr4XIxKPD8e81Sc=";
+          })
+        ];
+      });
       config = {
         window_gap = 2;
         window_shadow = "off";
@@ -109,8 +119,6 @@
         mouse_modifier = "ctrl";
         mouse_action1 = "resize";
         mouse_action2 = "move";
-
-        padding = 5;
 
         window_opacity = "on";
         active_window_opacity = "1.0";
