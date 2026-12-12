@@ -1,4 +1,8 @@
-{ config, ... }:
+{ config, pkgs, ... }:
+let
+  cfg = config.services.syncthing;
+  retrodeckDir = "/mnt/storage/retrodeck";
+in
 {
   services = {
     syncthing = {
@@ -41,12 +45,30 @@
               "telepunkinas"
             ];
           };
+          "retrodeck" = {
+            path = retrodeckDir;
+            devices = [ "sal" ];
+          };
         };
       };
     };
   };
 
-  systemd.services.syncthing.unitConfig.RequiresMountsFor = [ ];
+  systemd.services.syncthing-storage-setup = {
+    description = "Ensure Syncthing retrodeck directory exists on /mnt/storage";
+    unitConfig.RequiresMountsFor = [ "/mnt/storage" ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      ${pkgs.util-linux}/bin/mountpoint -q /mnt/storage
+      ${pkgs.coreutils}/bin/install -d -m 0755 -o ${cfg.user} -g ${cfg.group} ${retrodeckDir}
+    '';
+  };
+
+  systemd.services.syncthing = {
+    after = [ "syncthing-storage-setup.service" ];
+    requires = [ "syncthing-storage-setup.service" ];
+    unitConfig.RequiresMountsFor = [ "/mnt/storage" ];
+  };
 
   # synced folders under /var/lib/syncthing/ are owned buy "syncthing"
   # here bindfs is used to mount these synced folders under different
