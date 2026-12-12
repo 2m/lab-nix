@@ -1,6 +1,6 @@
 { ... }:
 {
-  services.hister = {
+  services.nogon = {
     enable = true;
     port = 4433;
     settings = {

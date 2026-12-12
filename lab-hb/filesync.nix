@@ -45,6 +45,9 @@
 
   systemd.services.syncthing.unitConfig.RequiresMountsFor = [ ];
 
+  # synced folders under /var/lib/syncthing/ are owned buy "syncthing"
+  # here bindfs is used to mount these synced folders under different
+  # usernames
   fileSystems = {
     "/var/lib/syncthing/cook-cli" = {
       device = "/var/lib/cook-cli";

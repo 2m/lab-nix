@@ -138,7 +138,7 @@
       ${config.vars.tlsConfig}
     '';
     virtualHosts."https://hist.${config.vars.fqdn}".extraConfig = ''
-      reverse_proxy http://localhost:${toString config.services.hister.port}
+      reverse_proxy http://localhost:${toString config.services.nogon.port}
       ${config.vars.tlsConfig}
     '';
     virtualHosts."https://dex.${config.vars.fqdn}".extraConfig = ''
