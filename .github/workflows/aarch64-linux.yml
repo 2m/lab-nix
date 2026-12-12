@@ -1,0 +1,69 @@
+name: Build checks (aarch64-linux)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: aarch64-linux-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build checks.aarch64-linux
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure NixCI cache credentials
+        id: nix-ci-auth
+        if: ${{ secrets.NIX_CI_NETRC != '' }}
+        env:
+          NIX_CI_NETRC: ${{ secrets.NIX_CI_NETRC }}
+        run: |
+          NETRC_PATH="${{ runner.temp }}/nix-ci.netrc"
+          install -m 600 /dev/null "$NETRC_PATH"
+          printf '%s\n' "$NIX_CI_NETRC" > "$NETRC_PATH"
+          curl --fail --silent --show-error --netrc-file "$NETRC_PATH" https://cache.nix-ci.com/nix-cache-info > /dev/null
+          {
+            echo "extra-conf<<EOF"
+            echo "extra-substituters = https://cache.nix-ci.com"
+            echo "extra-trusted-public-keys = nix-ci:g3xV5BDTLtIBZr/A00IU1x0EtKKlb7YLgBN2SgYgM6A="
+            echo "netrc-file = $NETRC_PATH"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v32
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          extra_nix_config: ${{ steps.nix-ci-auth.outputs.extra-conf }}
+
+      - name: Build checks.aarch64-linux
+        run: |
+          mapfile -t targets < <(
+            nix eval --json .#checks --apply 'c: builtins.attrNames (c.aarch64-linux or {})' \
+              | jq -r '.[] | ".#checks.aarch64-linux.\"" + . + "\""'
+          )
+          if [ "${#targets[@]}" -eq 0 ]; then
+            echo "No checks.aarch64-linux attributes found, skipping build."
+            exit 0
+          fi
+          echo "Building: ${targets[*]}"
+          mkdir -p "${{ runner.temp }}/nix-results"
+          nix build --print-build-logs --out-link "${{ runner.temp }}/nix-results/out" "${targets[@]}"
+
+      - name: Push to NixCI cache
+        if: ${{ secrets.NIX_CI_NETRC != '' && github.event_name != 'pull_request' }}
+        run: |
+          shopt -s nullglob
+          results=("${{ runner.temp }}/nix-results"/out*)
+          if [ "${#results[@]}" -gt 0 ]; then
+            nix copy "${results[@]}" --to 'https://cache.nix-ci.com?compression=xz&parallel-compression=true'
+          fi
