@@ -6,7 +6,6 @@ in
   services = {
     cook-cli.enable = true;
 
-
     samba = {
       settings = {
         "cook" = {
@@ -14,10 +13,12 @@ in
           "browseable" = "yes";
           "read only" = "no";
           "guest ok" = "yes";
-          "create mask" = "0775"; # allow writing by anyone in the group
+          "create mask" = "0664"; # allow writing by anyone in the group
           "directory mask" = "0775";
           "force user" = "cook-cli";
           "force group" = "cook-cli";
+          # protect syncthing folders from accidental deletion
+          "veto files" = "/.stfolder/.stignore/.stversions/";
         };
       };
     };

@@ -2,6 +2,9 @@
 let
   cfg = config.services.syncthing;
   retrodeckDir = "/mnt/storage/retrodeck";
+
+  # do not propagate finder folders through syncthing
+  finderFolders = [ "(?d).DS_Store" "(?d)._*" ];
 in
 {
   services = {
@@ -30,6 +33,7 @@ in
           "cook" = {
             path = "/var/lib/syncthing/cook-cli";
             devices = [ "carla" ];
+            ignorePatterns = finderFolders;
           };
           "obsidian-notes" = {
             path = "/var/lib/syncthing/obsidian-notes";
@@ -48,9 +52,23 @@ in
           "retrodeck" = {
             path = retrodeckDir;
             devices = [ "sal" ];
+            ignorePatterns = finderFolders;
           };
         };
       };
+    };
+
+    samba.settings.retrodeck = {
+      "path" = retrodeckDir;
+      "browseable" = "yes";
+      "read only" = "no";
+      "guest ok" = "yes";
+      "create mask" = "0664";
+      "directory mask" = "0775";
+      "force user" = cfg.user;
+      "force group" = cfg.group;
+      # protect syncthing folders from accidental deletion
+      "veto files" = "/.stfolder/.stignore/.stversions/";
     };
   };
 
