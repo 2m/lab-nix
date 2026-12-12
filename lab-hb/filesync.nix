@@ -18,6 +18,9 @@
           "telepunkinas" = {
             id = "BLTSTMT-3AJORNM-ZHNWBTA-WTJZQID-TS2Z7ZZ-TKOFPKW-ZCGNZDT-VOC4BAW";
           };
+          "sal" = {
+            id = "KYU74HC-WSGBWCL-O32GTQB-RFNTAKB-HWZPDZS-TGKHKS7-D4223RV-DAF2XQZ";
+          };
         };
         folders = {
           "cook" = {
