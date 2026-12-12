@@ -1,6 +1,8 @@
 {
   config,
+  lib,
   pkgs,
+  jellarr,
   ...
 }:
 
@@ -124,4 +126,11 @@
       };
     };
   };
+
+  # jellarr's NixOS module calls ../package.nix with the host's pkgs instead of
+  # using its own flake package, which breaks fetchPnpmDeps when pnpm updates in
+  # our nixpkgs. Force ExecStart to use jellarr's own flake package instead.
+  systemd.services.jellarr.serviceConfig.ExecStart = lib.mkForce (
+    lib.getExe jellarr.packages.${pkgs.stdenv.hostPlatform.system}.default
+  );
 }
