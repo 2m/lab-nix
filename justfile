@@ -2,7 +2,7 @@ current_hostname := `hostname -s`
 age_identity := env_var_or_default("AGE_IDENTITY", env_var("HOME") + "/.config/age/key.txt")
 
 switch host system args="":
-    ssh root@{{ host }} -t 'nixos-rebuild switch --show-trace --flake /etc/nixos#{{ system }} {{ args }}'
+    ssh root@{{ host }} -t 'nh os switch --bypass-root-check --show-trace /etc/nixos -H {{ system }} {{ args }}'
 
 repl host system:
     ssh root@{{ host }} -t 'nixos-rebuild repl --flake /etc/nixos#{{ system }}'
