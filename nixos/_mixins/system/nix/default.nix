@@ -1,0 +1,48 @@
+{
+  config,
+  lib,
+  pkgs,
+  vars,
+  ...
+}:
+{
+  config = lib.mkMerge [
+    {
+      environment.systemPackages = with pkgs; [
+        git # for pushing initial nixos config
+      ];
+
+      # speedup system builds
+      documentation.enable = false;
+    }
+    (lib.optionalAttrs vars.is.linux {
+      documentation.nixos.enable = false;
+
+      age.secrets.nix_ci_token.file = ../../../../secrets/nix_ci_token.age;
+
+      nix.settings = {
+        experimental-features = [
+          "nix-command"
+          "flakes"
+        ];
+        download-buffer-size = 524288000; # 500MB
+
+        # nix-ci cache
+        trusted-users = [
+          "root"
+          vars.username
+        ]; # so non-root can use netrc-file setting
+        netrc-file = config.age.secrets.nix_ci_token.path;
+        substituters = [
+          "https://cache.nix-ci.com"
+        ];
+        trusted-public-keys = [
+          "nix-ci:g3xV5BDTLtIBZr/A00IU1x0EtKKlb7YLgBN2SgYgM6A="
+        ];
+      };
+    })
+    (lib.optionalAttrs vars.is.darwin {
+      determinateNix.customSettings.download-buffer-size = 524288000; # 500MB
+    })
+  ];
+}

@@ -28,9 +28,6 @@
     ./storage.nix
     ./victorialogs.nix
     ./victoriametrics.nix
-    ../modules/common.nix
-    ../modules/monitoring.nix
-    ../modules/network.nix
     ../nixos
     ../home-manager/init.nix
   ];

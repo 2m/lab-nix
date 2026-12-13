@@ -3,8 +3,6 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ../modules/common.nix
-    ../modules/network.nix
     ../nixos
     ../home-manager/init.nix
   ];

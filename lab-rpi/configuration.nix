@@ -7,9 +7,6 @@
     ./hardware-configuration.nix
     ./monitoring.nix
     ./speedtest.nix
-    ../modules/common.nix
-    ../modules/monitoring.nix
-    ../modules/network.nix
     ../nixos
     ../home-manager/init.nix
   ];
