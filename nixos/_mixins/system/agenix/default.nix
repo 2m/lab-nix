@@ -28,10 +28,7 @@ let
   '';
 in
 {
-  age.identityPaths = [
-    keyFile
-    "/etc/ssh/ssh_host_ed25519_key" # temporary fallback during PQ migration
-  ];
+  age.identityPaths = [ keyFile ];
 
   system.activationScripts =
     if config.vars.is.linux then

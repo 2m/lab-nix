@@ -13,10 +13,7 @@ let
   install = lib.getExe' pkgs.coreutils "install";
 in
 {
-  age.identityPaths = [
-    keyFile
-    "${config.home.homeDirectory}/.ssh/id_ed25519" # temporary fallback during PQ migration
-  ];
+  age.identityPaths = [ keyFile ];
 
   # runs after writeBoundary and before linkGeneration,
   # guaranteeing the key exists before both Linux reloadSystemd and macOS setupLaunchAgents

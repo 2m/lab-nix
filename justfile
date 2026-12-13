@@ -1,4 +1,5 @@
 current_hostname := `hostname -s`
+age_identity := env_var_or_default("AGE_IDENTITY", env_var("HOME") + "/.config/age/key.txt")
 
 switch host system args="":
     ssh root@{{ host }} -t 'nixos-rebuild switch --show-trace --flake /etc/nixos#{{ system }} {{ args }}'
@@ -21,10 +22,10 @@ cleanup host:
     ssh root@{{ host }} -t 'nix-collect-garbage -d'
 
 encrypt secret:
-    cd secrets; env EDITOR=hx agenix -e {{ secret }}.age
+    cd secrets; env EDITOR=hx agenix -i {{ age_identity }} -e {{ secret }}.age
 
 rekey:
-    cd secrets; agenix -r
+    cd secrets; agenix -i {{ age_identity }} -r
 
 darwin-rebuild system=current_hostname:
     nh darwin switch . -H {{ system }}
