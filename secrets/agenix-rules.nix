@@ -94,7 +94,10 @@ in
     armor = true;
   };
   "nix_ci_token.age" = {
-    publicKeys = users ++ [ lab-hb ];
+    publicKeys = users ++ [
+      lab-hb
+      lab-rpi
+    ];
     armor = true;
   };
 }
