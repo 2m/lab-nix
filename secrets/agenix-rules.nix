@@ -1,10 +1,14 @@
 let
-  martynas = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFdOC8PgQg6ZZG51pdVRFoihpD9a9D3e4gQKmDB/JVmh";
-  users = [ martynas ];
+  readKey = path: builtins.replaceStrings [ "\n" "\r" ] [ "" "" ] (builtins.readFile path);
 
-  lab-hb = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAyfDdZO0WBxvQ++KK0KOAZlLFtwzsq96LH0WdKr6+Iy";
-  lab-rpi = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKf9pENEsef39webOu8x3/EdU9XW6iQgXSzQEG+ijTHc";
-  carla = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDeSL7B5nsq/RTCq9AwuF1hwM35lhMgWi9sP39OaldUY";
+  carla_martynas = readKey ./keys/carla_martynas.pub;
+  lab-hb_martynas = readKey ./keys/lab-hb_martynas.pub;
+  lab-rpi_martynas = readKey ./keys/lab-rpi_martynas.pub;
+
+  users = [ carla_martynas ];
+
+  lab-hb = readKey ./keys/lab-hb.pub;
+  lab-rpi = readKey ./keys/lab-rpi.pub;
 in
 {
   "restic_password.age" = {
@@ -48,9 +52,8 @@ in
   };
   "atuin_key.age" = {
     publicKeys = users ++ [
-      lab-hb
-      lab-rpi
-      carla
+      lab-hb_martynas
+      lab-rpi_martynas
     ];
     armor = true;
   };
