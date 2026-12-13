@@ -81,7 +81,22 @@
   nixpkgs.hostPlatform = "aarch64-darwin";
 
   environment.systemPackages = [
-    agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
+    (
+      let
+        agenixPkg = agenix.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      in
+      pkgs.symlinkJoin {
+        inherit (agenixPkg) name;
+        paths = [ agenixPkg ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          # determinate nix adds quite a few config options that regular nix does not use
+          # agenix bundles refular nix, which then complains when reading determinate nix config file
+          # set nix conf dir to empty to avoid warnings about determinate nix settings in /etc/nix/nix.conf
+          wrapProgram $out/bin/agenix --set-default NIX_CONF_DIR /var/empty
+        '';
+      }
+    )
   ];
 
   # This will allow to use nix-darwin with Determinate. Some nix-darwin
