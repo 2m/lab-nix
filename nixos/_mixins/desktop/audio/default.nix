@@ -1,15 +1,13 @@
 {
-  config,
   lib,
+  vars,
   ...
 }:
 {
-  security = lib.optionalAttrs (config.vars.is.workstation && config.vars.is.linux) {
-    rtkit.enable = true;
-  };
+  config = lib.optionalAttrs (vars.is.workstation && vars.is.linux) {
+    security.rtkit.enable = true;
 
-  services = lib.optionalAttrs (config.vars.is.workstation && config.vars.is.linux) {
-    pipewire = {
+    services.pipewire = {
       enable = true;
       alsa.enable = true;
       pulse.enable = true;

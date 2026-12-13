@@ -1,3 +1,5 @@
+# Standalone schema for per-host static variables, evaluated via `mkVars` in
+# flake.nix and passed into system and Home Manager modules via `specialArgs.vars`.
 { config, lib, ... }:
 
 {
@@ -43,7 +45,7 @@
     authorizedKeys = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [
-        (lib.removeSuffix "\n" (builtins.readFile ../home-manager/includes/id_ecdsa.pub))
+        (lib.removeSuffix "\n" (builtins.readFile ./home-manager/includes/id_ecdsa.pub))
       ];
       description = "Authorized SSH keys for this machine";
       readOnly = true;
@@ -87,8 +89,10 @@
     homeDir = lib.mkOption {
       type = lib.types.str;
       default =
-        let suffix = if config.vars.is.darwin then "/Users" else "/home";
-        in "${suffix}/${config.vars.username}";
+        let
+          suffix = if config.vars.is.darwin then "/Users" else "/home";
+        in
+        "${suffix}/${config.vars.username}";
       description = "Home directory of the main user";
       readOnly = true;
     };

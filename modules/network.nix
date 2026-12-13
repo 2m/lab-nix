@@ -1,5 +1,6 @@
 {
   config,
+  vars,
   ...
 }:
 
@@ -27,7 +28,7 @@
   ];
 
   networking = {
-    hostName = config.vars.hostname;
+    hostName = vars.hostname;
     networkmanager.enable = true;
     nameservers = [
       "1.1.1.1"

@@ -1,12 +1,12 @@
 {
   pkgs,
-  config,
   lib,
+  vars,
   ...
 }:
 {
   programs = {
-    alacritty = lib.mkIf config.vars.is.workstation {
+    alacritty = lib.mkIf vars.is.workstation {
       enable = true;
       settings = {
         general.import = with pkgs; [ alacritty-theme.gruvbox_dark ];
@@ -28,7 +28,7 @@
             y = 2;
           };
         }
-        // lib.optionalAttrs config.vars.is.darwin {
+        // lib.optionalAttrs vars.is.darwin {
           option_as_alt = "OnlyLeft";
         };
         selection = {
@@ -87,7 +87,7 @@
               key = "Up";
               mods = "Shift|Command";
               mode = "Search";
-              chars = "${config.vars.promptChar}";
+              chars = "${vars.promptChar}";
             }
             {
               key = "Down";
@@ -98,14 +98,14 @@
               key = "Down";
               mods = "Shift|Command";
               mode = "Search";
-              chars = "${config.vars.promptChar}";
+              chars = "${vars.promptChar}";
             }
           ];
         };
       };
     };
 
-    zellij = lib.mkIf config.vars.is.workstation {
+    zellij = lib.mkIf vars.is.workstation {
       enable = true;
       settings = {
         default_shell = "${pkgs.fish}/bin/fish";

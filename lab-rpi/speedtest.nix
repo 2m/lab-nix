@@ -1,4 +1,8 @@
-{ config, pkgs, ... }:
+{
+  pkgs,
+  vars,
+  ...
+}:
 let
   speedtest-cgi = pkgs.writers.writeBashBin "speedtest-cgi" ''
     printf "Content-type: application/json\n\n"
@@ -16,11 +20,11 @@ in
       plugins = [ "github.com/aksdb/caddy-cgi/v2@v2.2.7" ];
       hash = "sha256-xuVkHpWh2riMqYWmfxHIRzdi19Gl0rruZG7tCvDuhks=";
     };
-    virtualHosts."https://speedtest.${config.vars.fqdn}".extraConfig = ''
+    virtualHosts."https://speedtest.${vars.fqdn}".extraConfig = ''
       route {
         cgi * ${speedtest-cgi}/bin/speedtest-cgi
       }
-      ${config.vars.tlsConfig}
+      ${vars.tlsConfig}
     '';
   };
 

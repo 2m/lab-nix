@@ -1,6 +1,6 @@
 {
   pkgs,
-  config,
+  vars,
   ...
 }:
 {
@@ -22,7 +22,7 @@
       shellInit = ''
         export GPG_TTY="$(tty)"
 
-        set --global hydro_symbol_prompt "${config.vars.promptChar}"
+        set --global hydro_symbol_prompt "${vars.promptChar}"
       '';
       functions = {
         # Override hydro's fish_prompt to use printf instead of echo, which avoids

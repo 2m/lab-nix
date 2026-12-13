@@ -1,7 +1,7 @@
 {
   pkgs,
-  config,
   lib,
+  vars,
   ...
 }:
 let
@@ -12,7 +12,7 @@ let
 in
 {
   programs = {
-    zed-editor = lib.mkIf config.vars.is.workstation {
+    zed-editor = lib.mkIf vars.is.workstation {
       enable = true;
       extensions = [
         "comment"

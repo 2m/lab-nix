@@ -94,77 +94,111 @@
     };
   };
 
-  outputs = inputs:
+  outputs =
+    inputs:
     let
+      mkVars =
+        hostVars:
+        (inputs.nixpkgs.lib.evalModules {
+          modules = [
+            ./vars.nix
+            hostVars
+          ];
+        }).config.vars;
+
       nixosConfigurations = {
-        lab-hb = inputs.nixpkgs-patcher.lib.nixosSystem {
-          system = "x86_64-linux";
-          modules = [
-            ./lab-hb/configuration.nix
-            inputs.home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.sharedModules = [ inputs.agenix.homeManagerModules.default ];
-            }
-            inputs.agenix.nixosModules.default
-            inputs.jellarr.nixosModules.default
-            inputs.intel-gpu-exporter.nixosModules.default
-            inputs.watcharr.nixosModules.default
-          ];
-          specialArgs = inputs;
-        };
-        darwix = inputs.nixpkgs-patcher.lib.nixosSystem {
-          system = "aarch64-linux";
-          modules = [
-            ./darwix/configuration.nix
-            inputs.home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.sharedModules = [
-                inputs.agenix.homeManagerModules.default
-                inputs.niri.homeModules.niri
-                inputs.vicinae.homeManagerModules.default
-                inputs.noctalia.homeModules.default
-                inputs.nix-colors.homeManagerModules.default
-              ];
-            }
-            inputs.agenix.nixosModules.default
-            {
-              nixpkgs.overlays = [
-                inputs.alacritty-theme.overlays.default
-              ];
-            }
-          ];
-          specialArgs = inputs;
-        };
-        lab-rpi = inputs.nixpkgs-patcher.lib.nixosSystem {
-          system = "aarch64-linux";
-          modules = [
-            ./lab-rpi/configuration.nix
-            inputs.home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.sharedModules = [ inputs.agenix.homeManagerModules.default ];
-            }
-            inputs.agenix.nixosModules.default
-            inputs.mikrotik-exporter.nixosModules.default
-            inputs.rtkbase-service.nixosModules.default
-            inputs.chirpstack.nixosModules.chirpstack-network-server
-            inputs.chirpstack.nixosModules.chirpstack-gateway-bridge
-          ];
-          specialArgs = inputs;
-        };
-        lab-rpi3 = inputs.nixpkgs-patcher.lib.nixosSystem {
-          system = "aarch64-linux";
-          modules = [
-            inputs.musnix.nixosModules.musnix
-            ./lab-rpi3/configuration.nix
-          ];
-          specialArgs = inputs;
-        };
+        lab-hb =
+          let
+            vars = mkVars ./lab-hb/vars.nix;
+          in
+          inputs.nixpkgs-patcher.lib.nixosSystem {
+            system = vars.platform;
+            modules = [
+              ./lab-hb/configuration.nix
+              inputs.home-manager.nixosModules.home-manager
+              {
+                home-manager.useGlobalPkgs = true;
+                home-manager.useUserPackages = true;
+                home-manager.sharedModules = [ inputs.agenix.homeManagerModules.default ];
+              }
+              inputs.agenix.nixosModules.default
+              inputs.jellarr.nixosModules.default
+              inputs.intel-gpu-exporter.nixosModules.default
+              inputs.watcharr.nixosModules.default
+            ];
+            specialArgs = inputs // {
+              inherit vars;
+            };
+          };
+        darwix =
+          let
+            vars = mkVars ./darwix/vars.nix;
+          in
+          inputs.nixpkgs-patcher.lib.nixosSystem {
+            system = vars.platform;
+            modules = [
+              ./darwix/configuration.nix
+              inputs.home-manager.nixosModules.home-manager
+              {
+                home-manager.useGlobalPkgs = true;
+                home-manager.useUserPackages = true;
+                home-manager.sharedModules = [
+                  inputs.agenix.homeManagerModules.default
+                  inputs.niri.homeModules.niri
+                  inputs.vicinae.homeManagerModules.default
+                  inputs.noctalia.homeModules.default
+                  inputs.nix-colors.homeManagerModules.default
+                ];
+              }
+              inputs.agenix.nixosModules.default
+              {
+                nixpkgs.overlays = [
+                  inputs.alacritty-theme.overlays.default
+                ];
+              }
+            ];
+            specialArgs = inputs // {
+              inherit vars;
+            };
+          };
+        lab-rpi =
+          let
+            vars = mkVars ./lab-rpi/vars.nix;
+          in
+          inputs.nixpkgs-patcher.lib.nixosSystem {
+            system = vars.platform;
+            modules = [
+              ./lab-rpi/configuration.nix
+              inputs.home-manager.nixosModules.home-manager
+              {
+                home-manager.useGlobalPkgs = true;
+                home-manager.useUserPackages = true;
+                home-manager.sharedModules = [ inputs.agenix.homeManagerModules.default ];
+              }
+              inputs.agenix.nixosModules.default
+              inputs.mikrotik-exporter.nixosModules.default
+              inputs.rtkbase-service.nixosModules.default
+              inputs.chirpstack.nixosModules.chirpstack-network-server
+              inputs.chirpstack.nixosModules.chirpstack-gateway-bridge
+            ];
+            specialArgs = inputs // {
+              inherit vars;
+            };
+          };
+        lab-rpi3 =
+          let
+            vars = mkVars ./lab-rpi3/vars.nix;
+          in
+          inputs.nixpkgs-patcher.lib.nixosSystem {
+            system = vars.platform;
+            modules = [
+              inputs.musnix.nixosModules.musnix
+              ./lab-rpi3/configuration.nix
+            ];
+            specialArgs = inputs // {
+              inherit vars;
+            };
+          };
         lab-rpi0 = inputs.nixpkgs.lib.nixosSystem {
           system = "aarch64-linux";
           modules = [
@@ -177,33 +211,37 @@
     {
       inherit nixosConfigurations;
 
-      darwinConfigurations."carla" = inputs.nix-darwin.lib.darwinSystem {
-        system = "aarch64-darwin";
-        modules = [
-          ./carla/configuration.nix
-          inputs.determinate.darwinModules.default
-          inputs.home-manager.darwinModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.sharedModules = [ inputs.agenix.homeManagerModules.default ];
-          }
-          inputs.agenix.nixosModules.default
-          {
-            nixpkgs.overlays = [
-              inputs.alacritty-theme.overlays.default
-            ];
-          }
-        ];
-        specialArgs = inputs;
-      };
+      darwinConfigurations."carla" =
+        let
+          vars = mkVars ./carla/vars.nix;
+        in
+        inputs.nix-darwin.lib.darwinSystem {
+          system = vars.platform;
+          modules = [
+            ./carla/configuration.nix
+            inputs.determinate.darwinModules.default
+            inputs.home-manager.darwinModules.home-manager
+            {
+              home-manager.useGlobalPkgs = true;
+              home-manager.useUserPackages = true;
+              home-manager.sharedModules = [ inputs.agenix.homeManagerModules.default ];
+            }
+            inputs.agenix.nixosModules.default
+            {
+              nixpkgs.overlays = [
+                inputs.alacritty-theme.overlays.default
+              ];
+            }
+          ];
+          specialArgs = inputs // {
+            inherit vars;
+          };
+        };
 
       formatter = builtins.mapAttrs (_system: pkgs: pkgs.nixfmt-tree) inputs.nixpkgs.legacyPackages;
 
-      checks.x86_64-linux.lab-hb =
-        nixosConfigurations.lab-hb.config.system.build.toplevel;
+      checks.x86_64-linux.lab-hb = nixosConfigurations.lab-hb.config.system.build.toplevel;
 
-      checks.aarch64-linux.lab-rpi =
-        nixosConfigurations.lab-rpi.config.system.build.toplevel;
+      checks.aarch64-linux.lab-rpi = nixosConfigurations.lab-rpi.config.system.build.toplevel;
     };
 }

@@ -1,7 +1,10 @@
 {
-  pkgs, lib, config, ...
+  pkgs,
+  lib,
+  vars,
+  ...
 }:
-lib.mkIf config.vars.is.workstation {
+lib.mkIf vars.is.workstation {
   home = {
     packages = [
       (pkgs.callPackage ../../../../pkgs/lazyhelm { })

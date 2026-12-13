@@ -1,7 +1,7 @@
 {
   lib,
-  config,
   pkgs,
+  vars,
   ...
 }:
 let
@@ -14,7 +14,7 @@ in
       enable = true;
       settings = {
         user.name = "Martynas Mickevičius";
-        user.email = config.vars.email;
+        user.email = vars.email;
 
         init.defaultBranch = "main";
 
@@ -54,7 +54,7 @@ in
 
         gpg.ssh.allowedSignersFile = toString (
           pkgs.writeText "allowed_signers" ''
-            ${config.vars.email} namespaces="git" ${codeSigningKey}
+            ${vars.email} namespaces="git" ${codeSigningKey}
           ''
         );
       };

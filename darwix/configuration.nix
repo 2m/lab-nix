@@ -5,7 +5,6 @@
     ./hardware-configuration.nix
     ../modules/common.nix
     ../modules/network.nix
-    ./vars.nix
     ../nixos
     ../home-manager/init.nix
   ];

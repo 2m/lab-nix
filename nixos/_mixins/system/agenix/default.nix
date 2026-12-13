@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  vars,
   ...
 }:
 let
@@ -31,7 +32,7 @@ in
   age.identityPaths = [ keyFile ];
 
   system.activationScripts =
-    if config.vars.is.linux then
+    if vars.is.linux then
       lib.mkMerge [
         {
           ageHostKey.text = generateHostKey;

@@ -1,6 +1,6 @@
 {
   pkgs,
-  config,
+  vars,
   ...
 }:
 {
@@ -9,7 +9,7 @@
     [
 
     ]
-    ++ lib.optionals config.vars.is.workstation [
+    ++ lib.optionals vars.is.workstation [
       nerd-fonts.fira-code
     ];
 }

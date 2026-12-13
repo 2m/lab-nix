@@ -3,6 +3,7 @@
   lib,
   pkgs,
   jellarr,
+  vars,
   ...
 }:
 
@@ -40,7 +41,7 @@
       };
 
       config = {
-        base_url = "https://jelly.${config.vars.fqdn}";
+        base_url = "https://jelly.${vars.fqdn}";
 
         encoding = {
           allowAv1Encoding = false;

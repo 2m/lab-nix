@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  vars,
+  ...
+}:
 let
   rcloneRuntimeConf = "/run/restic-gdrive/rclone.conf";
 in
@@ -125,7 +130,7 @@ in
     script = ''
       unit="$1"
       payload=$(${pkgs.jq}/bin/jq -n \
-        --arg host "${config.vars.hostname}" \
+        --arg host "${vars.hostname}" \
         --arg unit "$unit" \
         '{text: "[\($host)] backup failed: \($unit)"}')
       ${pkgs.curl}/bin/curl -fsS --retry 3 --retry-delay 5 --max-time 15 \

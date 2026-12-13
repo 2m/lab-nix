@@ -10,7 +10,6 @@
     ../modules/common.nix
     ../modules/monitoring.nix
     ../modules/network.nix
-    ./vars.nix
     ../nixos
     ../home-manager/init.nix
   ];

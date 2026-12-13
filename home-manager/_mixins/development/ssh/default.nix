@@ -1,7 +1,7 @@
 {
-  config,
   lib,
   pkgs,
+  vars,
   ...
 }:
 let
@@ -15,7 +15,7 @@ let
   '';
 in
 {
-  config = lib.mkIf config.vars.is.workstation {
+  config = lib.mkIf vars.is.workstation {
     home.packages = [ ssh-load ];
 
     services.ssh-agent.enable = true;
@@ -24,8 +24,8 @@ in
       enable = true;
       enableDefaultConfig = false;
 
-      includes = lib.optionals config.vars.is.darwin [
-        "${config.vars.homeDir}/.colima/ssh_config"
+      includes = lib.optionals vars.is.darwin [
+        "${vars.homeDir}/.colima/ssh_config"
       ];
 
       settings = {

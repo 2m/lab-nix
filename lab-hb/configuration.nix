@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  vars,
+  ...
+}:
 
 {
   imports = [
@@ -26,7 +31,6 @@
     ../modules/common.nix
     ../modules/monitoring.nix
     ../modules/network.nix
-    ./vars.nix
     ../nixos
     ../home-manager/init.nix
   ];
@@ -82,7 +86,7 @@
     dawarich = {
       enable = true;
       configureNginx = false;
-      localDomain = "track.${config.vars.fqdn}";
+      localDomain = "track.${vars.fqdn}";
       webPort = 7000;
     };
     qbittorrent = {

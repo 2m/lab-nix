@@ -1,9 +1,5 @@
 { ... }:
 {
-  imports = [
-    ../modules/vars.nix
-  ];
-
   vars.fqdn = "darwix.2m.lt";
   vars.hostname = "darwix";
   vars.username = "martynas";

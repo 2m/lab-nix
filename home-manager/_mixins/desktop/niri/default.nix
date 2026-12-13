@@ -1,12 +1,11 @@
 {
-  pkgs,
-  config,
   lib,
+  vars,
   ...
 }:
 {
-  programs = lib.optionalAttrs (config.vars.is.workstation && config.vars.is.linux) {
-    niri = {
+  config = lib.optionalAttrs (vars.is.workstation && vars.is.linux) {
+    programs.niri = {
       enable = true;
       settings = {
         prefer-no-csd = true;

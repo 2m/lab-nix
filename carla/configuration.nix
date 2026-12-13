@@ -1,13 +1,12 @@
 {
   pkgs,
-  config,
   agenix,
+  vars,
   ...
 }:
 
 {
   imports = [
-    ./vars.nix
     ../nixos
     ../home-manager/init.nix
   ];
@@ -78,7 +77,7 @@
     '';
   };
 
-  nixpkgs.hostPlatform = "aarch64-darwin";
+  nixpkgs.hostPlatform = vars.platform;
 
   environment.systemPackages = [
     (

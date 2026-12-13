@@ -1,12 +1,17 @@
-{ config, lib, ... }:
-lib.mkIf config.vars.is.server {
+{
+  config,
+  lib,
+  vars,
+  ...
+}:
+lib.mkIf vars.is.server {
   age.secrets.nix_ci_token.file = ../../../../secrets/nix_ci_token.age;
 
   # nix-ci cache
   nix.settings = {
     trusted-users = [
       "root"
-      config.vars.username
+      vars.username
     ]; # so non-root can use netrc-file setting
     netrc-file = config.age.secrets.nix_ci_token.path;
     substituters = [

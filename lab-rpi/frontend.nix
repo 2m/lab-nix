@@ -1,13 +1,17 @@
-{ config, ... }:
+{
+  config,
+  vars,
+  ...
+}:
 {
   services.caddy = {
     enable = true;
-    virtualHosts."https://${config.vars.fqdn}".extraConfig = ''
+    virtualHosts."https://${vars.fqdn}".extraConfig = ''
       header Content-Type text/html
       respond "
         <h3>Welcome to the 2m rpi lab</h3>
       "
-      ${config.vars.tlsConfig}
+      ${vars.tlsConfig}
     '';
   };
 
@@ -15,14 +19,14 @@
 
   security.acme = {
     acceptTerms = true;
-    defaults.email = config.vars.email;
+    defaults.email = vars.email;
 
-    certs."${config.vars.fqdn}" = {
+    certs."${vars.fqdn}" = {
       group = config.services.caddy.group;
 
-      domain = "${config.vars.fqdn}";
+      domain = "${vars.fqdn}";
       extraDomainNames = [
-        "*.${config.vars.fqdn}"
+        "*.${vars.fqdn}"
       ];
       dnsProvider = "cloudflare";
       dnsResolver = "1.1.1.1:53";

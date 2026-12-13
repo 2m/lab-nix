@@ -1,33 +1,34 @@
-{ config, ... }:
+{ vars, ... }:
 
 {
-  users.users."${config.vars.username}" =
-    if config.vars.is.darwin then
+  users.users."${vars.username}" =
+    if vars.is.darwin then
       {
-        home = config.vars.homeDir;
+        home = vars.homeDir;
       }
     else
       {
         isNormalUser = true;
-        openssh.authorizedKeys.keys = config.vars.authorizedKeys;
+        openssh.authorizedKeys.keys = vars.authorizedKeys;
         extraGroups = [
           "wheel"
         ];
       };
 
   home-manager = {
-    users."${config.vars.username}" =
+    extraSpecialArgs = { inherit vars; };
+
+    users."${vars.username}" =
       { ... }:
       {
         imports = [
-          ../${config.vars.hostname}/vars.nix
           ./default.nix
         ];
 
         home = {
-          username = config.vars.username;
-          homeDirectory = config.vars.homeDir;
-          stateVersion = config.vars.homeStateVersion;
+          username = vars.username;
+          homeDirectory = vars.homeDir;
+          stateVersion = vars.homeStateVersion;
         };
       };
 

@@ -1,6 +1,6 @@
-{ lib, options, ... }:
+{ lib, vars, ... }:
 {
-  config = lib.optionalAttrs (options ? homebrew) {
+  config = lib.optionalAttrs (vars.is.workstation && vars.is.darwin) {
     homebrew = {
       casks = [
         "tinycast" # a native macOS launcher built for productivity

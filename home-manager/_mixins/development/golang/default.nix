@@ -2,9 +2,10 @@
   config,
   lib,
   pkgs,
+  vars,
   ...
 }:
-lib.mkIf config.vars.is.workstation {
+lib.mkIf vars.is.workstation {
   home = {
     packages = with pkgs; [
       delve

@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  vars,
   ...
 }:
 {
@@ -11,7 +12,7 @@
         enable = true;
       };
     };
-    devenv = lib.mkIf config.vars.is.workstation {
+    devenv = lib.mkIf vars.is.workstation {
       enable = true;
 
       # disable fish integration for faster fish startup times

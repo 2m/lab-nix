@@ -1,5 +1,5 @@
-{ lib, config, ... }:
-lib.mkIf config.vars.is.workstation {
+{ lib, vars, ... }:
+lib.mkIf vars.is.workstation {
   programs.pi-coding-agent = {
     enable = true;
   };
