@@ -1,1 +1,3 @@
 .cache
+secrets/keys/*.txt
+secrets/keys/*.key

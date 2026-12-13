@@ -1,4 +1,9 @@
-{ pkgs, config, ... }:
+{
+  pkgs,
+  config,
+  agenix,
+  ...
+}:
 
 {
   imports = [
@@ -74,6 +79,10 @@
   };
 
   nixpkgs.hostPlatform = "aarch64-darwin";
+
+  environment.systemPackages = [
+    agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
+  ];
 
   # This will allow to use nix-darwin with Determinate. Some nix-darwin
   # functionality that relies on managing the Nix installation, like the

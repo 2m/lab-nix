@@ -55,24 +55,15 @@ in
     armor = true;
   };
   "router_mktxp.age" = {
-    publicKeys = users ++ [
-      lab-rpi
-      carla
-    ];
+    publicKeys = users ++ [ lab-rpi ];
     armor = true;
   };
   "wifi_studio_mktxp.age" = {
-    publicKeys = users ++ [
-      lab-rpi
-      carla
-    ];
+    publicKeys = users ++ [ lab-rpi ];
     armor = true;
   };
   "wifi_rafters_mktxp.age" = {
-    publicKeys = users ++ [
-      lab-rpi
-      carla
-    ];
+    publicKeys = users ++ [ lab-rpi ];
     armor = true;
   };
   "miniflux.age" = {

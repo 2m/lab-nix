@@ -23,6 +23,9 @@ cleanup host:
 encrypt secret:
     cd secrets; env EDITOR=hx agenix -e {{ secret }}.age
 
+rekey:
+    cd secrets; agenix -r
+
 darwin-rebuild system=current_hostname:
     nh darwin switch . -H {{ system }}
 
