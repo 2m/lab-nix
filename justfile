@@ -1,6 +1,9 @@
 current_hostname := `hostname -s`
 age_identity := env_var_or_default("AGE_IDENTITY", env_var("HOME") + "/.config/age/key.txt")
 
+push host port="22":
+    git push ssh://root@{{ host }}:{{ port }}/etc/nixos HEAD:main --force
+
 switch host system port="22" args="":
     ssh -p {{ port }} root@{{ host }} -t 'nh os switch --bypass-root-check --show-trace /etc/nixos -H {{ system }} {{ args }}'
 
@@ -10,8 +13,8 @@ repl host system:
 build package:
     nix-build -E 'with import <nixpkgs> {}; callPackage ./{{ package }}.nix {}'
 
-push host system args="":
-    git push {{ system }} --force
+nixos-rebuild host system port="22" args="":
+    just push {{ host }} {{ port }}
     just switch {{ host }} {{ system }} {{ args }}
 
 fetch-system-key host system port="22":
