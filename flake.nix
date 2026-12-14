@@ -204,14 +204,22 @@
               inherit vars;
             };
           };
-        lab-rpi0 = inputs.nixpkgs.lib.nixosSystem {
-          modules = [
-            ./lab-rpi0/configuration.nix
-            inputs.rtkbase-service.nixosModules.default
-            inputs.galmon-service.nixosModules.default
-          ];
-          specialArgs = { inherit inputs; };
-        };
+        gnss-base =
+          let
+            vars = mkVars ./gnss-base/vars.nix;
+          in
+          inputs.nixpkgs-patcher.lib.nixosSystem {
+            system = vars.platform;
+            modules = [
+              ./gnss-base/configuration.nix
+              inputs.agenix.nixosModules.default
+              inputs.rtkbase-service.nixosModules.default
+              inputs.galmon-service.nixosModules.default
+            ];
+            specialArgs = inputs // {
+              inherit vars;
+            };
+          };
       };
     in
     {
@@ -246,8 +254,14 @@
 
       formatter = builtins.mapAttrs (_system: pkgs: pkgs.nixfmt-tree) inputs.nixpkgs.legacyPackages;
 
+      packages.aarch64-linux.gnss-base-image =
+        nixosConfigurations.gnss-base.config.system.build.image-with-pmbr;
+
       checks.x86_64-linux.lab-hb = nixosConfigurations.lab-hb.config.system.build.toplevel;
 
-      checks.aarch64-linux.lab-rpi = nixosConfigurations.lab-rpi.config.system.build.toplevel;
+      checks.aarch64-linux = {
+        lab-rpi = nixosConfigurations.lab-rpi.config.system.build.toplevel;
+        gnss-base = nixosConfigurations.gnss-base.config.system.build.toplevel;
+      };
     };
 }

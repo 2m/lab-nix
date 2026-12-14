@@ -6,7 +6,7 @@
 }:
 {
   programs = {
-    direnv = {
+    direnv = lib.mkIf vars.is.workstation {
       enable = true;
       nix-direnv = {
         enable = true;

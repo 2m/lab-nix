@@ -1,14 +1,15 @@
 {
   config,
-  inputs,
+  matthew-hardware,
   ...
 }:
 let
-  device = "bcm2835-rpi-zero-w";
+  device = "bcm2837-rpi-3-b-plus";
 in
 {
   imports = [
-    inputs.matthew-hardware.nixosModules."${device}"
+    matthew-hardware.nixosModules."${device}"
+    ../nixos
   ];
 
   hardware."${device}" = {
@@ -16,14 +17,8 @@ in
     image.repart.enable = true;
   };
 
-  image.repart.partitions."20-esp".contents = {
-    "/kernel.img".source = "${config.hardware."${device}".platformFirmware}/u-boot.bin";
-  };
-
-  networking.hostName = "lab-rpi0";
-
-  # Avoid pulling in bcachefs-tools (whose rust-bindgen/compiler-rt fails on armv6l-linux cross)
-  system.tools.nixos-generate-config.enable = false;
+  # Required by newer nixpkgs repart.nix (matthew-hardware does not set it yet)
+  image.repart.enable = true;
 
   services.rtkbase = {
     enable = true;
@@ -46,10 +41,6 @@ in
       "glonass"
     ];
   };
-
-  # Cross compile from x86_64-linux -> armv6l-linux
-  nixpkgs.buildPlatform.system = "x86_64-linux";
-  nixpkgs.hostPlatform.system = "armv6l-linux";
 
   system.stateVersion = "25.11";
 }

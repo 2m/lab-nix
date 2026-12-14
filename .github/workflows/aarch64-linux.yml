@@ -71,3 +71,17 @@ jobs:
           if [ "${#results[@]}" -gt 0 ]; then
             nix copy "${results[@]}" --to 'https://cache.nix-ci.com?compression=xz&parallel-compression=true'
           fi
+
+      - name: Build gnss-base SD image
+        id: gnss-base-image
+        run: |
+          nix build --print-build-logs --out-link "${{ runner.temp }}/gnss-base-image" .#packages.aarch64-linux.gnss-base-image
+          echo "path=$(readlink -f "${{ runner.temp }}/gnss-base-image")" >> "$GITHUB_OUTPUT"
+
+      - name: Upload gnss-base SD image
+        uses: actions/upload-artifact@v4
+        with:
+          name: gnss-base-image
+          path: ${{ steps.gnss-base-image.outputs.path }}
+          compression-level: 0 # already compressed with zstd
+          if-no-files-found: error
