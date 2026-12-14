@@ -5,6 +5,7 @@
 let
   vmModule =
     {
+      config,
       lib,
       pkgs,
       vars,
@@ -47,8 +48,35 @@ let
           }
         ];
 
+        # Mount the dummy ESP disk at /boot so `nh os switch -H gnss-base` finds
+        # /dev/disk/by-label/ESP already mounted for systemd-boot and local-fs.target.
+        virtualisation.fileSystems."/boot" = {
+          device = "/dev/disk/by-label/ESP";
+          fsType = "vfat";
+        };
+
         # Work around macOS case-insensitive APFS store (~nix~case~hack~1 on ncurses/share/terminfo/l)
         boot.initrd.systemd.contents."/etc/terminfo/l/linux".enable = lib.mkForce false;
+
+        # Repair ncurses into the VM's case-sensitive ext4 overlay so building
+        # real NixOS initrds (e.g. `nh os switch -H gnss-base`) inside the VM works.
+        systemd.services.repair-ncurses = {
+          description = "Repair case-hacked macOS ncurses store path into VM ext4 overlay";
+          wantedBy = [ "multi-user.target" ];
+          after = [
+            "network-online.target"
+            "nix-daemon.socket"
+          ];
+          wants = [ "network-online.target" ];
+          unitConfig = {
+            ConditionPathExists = "!${pkgs.ncurses}/share/terminfo/l/linux";
+          };
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            ExecStart = "${config.nix.package}/bin/nix-store --repair-path ${pkgs.ncurses}";
+          };
+        };
 
         # Direct root shell on the QEMU serial console
         services.getty.autologinUser = "root";
@@ -106,6 +134,11 @@ let
 in
 hostPkgs.writeShellApplication {
   name = "gnss-base-vm";
+  runtimeInputs = [
+    hostPkgs.coreutils
+    hostPkgs.dosfstools
+    hostPkgs.gptfdisk
+  ];
   text = ''
     gnss_source="''${GNSS_TCP_SOURCE:-}"
     fresh=0
@@ -147,9 +180,16 @@ hostPkgs.writeShellApplication {
     cache_dir="''${XDG_CACHE_HOME:-$HOME/.cache}/gnss-base-vm"
     mkdir -p "$cache_dir"
     export NIX_DISK_IMAGE="''${NIX_DISK_IMAGE:-$cache_dir/gnss-base.qcow2}"
+    esp_image="''${NIX_DISK_IMAGE%.qcow2}-esp.raw"
 
     if [ "$fresh" -eq 1 ]; then
-      rm -f "$NIX_DISK_IMAGE"
+      rm -f "$NIX_DISK_IMAGE" "$esp_image"
+    fi
+
+    if [ ! -e "$esp_image" ]; then
+      truncate -s 256M "$esp_image"
+      sgdisk --clear --new=1:2048:-2048 --typecode=1:EF00 --change-name=1:ESP "$esp_image" >/dev/null
+      mkfs.vfat -F 32 -n ESP --offset=2048 "$esp_image" 260096 >/dev/null
     fi
 
     if [ -n "$gnss_source" ]; then
@@ -168,6 +208,8 @@ hostPkgs.writeShellApplication {
       Exit QEMU:       Ctrl-A X
     EOF
 
-    exec ${vm}/bin/run-gnss-base-vm "''${qemu_args[@]}"
+    exec ${vm}/bin/run-gnss-base-vm \
+      -drive "file=$esp_image,format=raw,if=virtio" \
+      "''${qemu_args[@]}"
   '';
 }
