@@ -7,6 +7,7 @@ let
     {
       lib,
       pkgs,
+      vars,
       ...
     }:
     {
@@ -14,9 +15,10 @@ let
         virtualisation = {
           host.pkgs = hostPkgs;
           qemu.forceAccel = true;
-          memorySize = 1024;
+          memorySize = lib.mkIf (vars.memorySize != null) vars.memorySize;
           cores = 2;
-          diskSize = 2048;
+          diskSize = 8192;
+          writableStoreUseTmpfs = false;
           graphics = false;
           forwardPorts = [
             {
@@ -32,10 +34,9 @@ let
           ];
         };
 
-        # Disable Pi 3 hardware/repart/swap/tailscale settings for local VM testing
+        # Disable Pi 3 hardware/repart/tailscale settings for local VM testing
         hardware.bcm2837-rpi-3-b-plus.enable = lib.mkForce false;
         image.repart.enable = lib.mkForce false;
-        swapDevices = lib.mkForce [ ];
         services.tailscale.enable = lib.mkForce false;
 
         # Work around macOS case-insensitive APFS store (~nix~case~hack~1 on ncurses/share/terminfo/l)

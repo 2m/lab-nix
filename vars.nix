@@ -38,6 +38,12 @@
       description = "Home Manager state version for this machine (should stay at the version originally installed)";
     };
 
+    memorySize = lib.mkOption {
+      type = lib.types.nullOr lib.types.ints.positive;
+      default = null;
+      description = "Physical RAM size of this machine in MiB (used to scale memory-sensitive settings like Nix download buffer)";
+    };
+
     # --------------
     #  Derived vars
     # --------------

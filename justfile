@@ -27,7 +27,10 @@ cleanup host:
 encrypt secret:
     cd secrets; env EDITOR=hx agenix -i {{ age_identity }} -e {{ secret }}.age
 
-rekey:
+rekey secret:
+    env EDITOR=: agenix -i "{{ age_identity }}" -e {{ secret }}.age
+
+rekey-all:
     cd secrets; agenix -i {{ age_identity }} -r
 
 darwin-rebuild system=current_hostname:

@@ -5,6 +5,14 @@
   vars,
   ...
 }:
+let
+  maxDownloadBufferSize = 500 * 1024 * 1024; # 500 MiB
+  downloadBufferSize =
+    if vars.memorySize == null then
+      maxDownloadBufferSize
+    else
+      lib.min maxDownloadBufferSize (vars.memorySize * 1024 * 1024 / 16);
+in
 {
   config = lib.mkMerge [
     {
@@ -34,7 +42,7 @@
           "nix-command"
           "flakes"
         ];
-        download-buffer-size = 524288000; # 500MB
+        download-buffer-size = downloadBufferSize;
 
         # nix-ci cache
         trusted-users = [
@@ -53,7 +61,7 @@
     (lib.optionalAttrs vars.is.darwin {
       determinateNix = {
         customSettings = {
-          download-buffer-size = 524288000; # 500MB
+          download-buffer-size = downloadBufferSize;
 
           # nix-ci cache
           extra-substituters = [
