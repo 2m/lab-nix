@@ -7,11 +7,7 @@
 }:
 let
   maxDownloadBufferSize = 500 * 1024 * 1024; # 500 MiB
-  downloadBufferSize =
-    if vars.memorySize == null then
-      maxDownloadBufferSize
-    else
-      lib.min maxDownloadBufferSize (vars.memorySize * 1024 * 1024 / 16);
+  downloadBufferSize = lib.min maxDownloadBufferSize (vars.memorySize * 1024 * 1024 / 16);
 in
 {
   config = lib.mkMerge [

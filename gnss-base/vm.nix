@@ -15,7 +15,7 @@ let
         virtualisation = {
           host.pkgs = hostPkgs;
           qemu.forceAccel = true;
-          memorySize = lib.mkIf (vars.memorySize != null) vars.memorySize;
+          memorySize = vars.memorySize;
           cores = 2;
           diskSize = 8192;
           writableStoreUseTmpfs = false;

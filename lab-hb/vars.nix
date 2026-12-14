@@ -5,5 +5,6 @@
   vars.username = "martynas";
   vars.kind = "server";
   vars.platform = "x86_64-linux";
+  vars.memorySize = 8 * 1024;
   vars.homeStateVersion = "25.11";
 }
