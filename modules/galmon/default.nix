@@ -64,7 +64,7 @@ let
     if cfg.tcpSource != null then
       ''
         set -euo pipefail
-        exec ${pkgs.socat}/bin/socat -u TCP:${lib.escapeShellArg cfg.tcpSource} STDOUT \
+        exec ${pkgs.socat}/bin/socat -u ${lib.escapeShellArg "TCP:${cfg.tcpSource},forever,interval=2"} STDOUT \
           | exec ${cfg.package}/bin/ubxtool ${lib.escapeShellArgs ubxtoolArgs}
       ''
     else

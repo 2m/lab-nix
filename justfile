@@ -15,7 +15,7 @@ build package:
 
 nixos-rebuild host system port="22" args="":
     just push {{ host }} {{ port }}
-    just switch {{ host }} {{ system }} {{ args }}
+    just switch {{ host }} {{ system }} {{ port }} {{ args }}
 
 fetch-system-key host system port="22":
     ssh -p {{ port }} root@{{ host }} cat /etc/age/key.pub > secrets/keys/{{ system }}.pub
