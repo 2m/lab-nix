@@ -72,6 +72,9 @@ jobs:
             nix copy "${results[@]}" --to 'https://cache.nix-ci.com?compression=xz&parallel-compression=true'
           fi
 
+      - name: Allow unprivileged user namespaces for systemd-repart
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Build gnss-base SD image
         id: gnss-base-image
         run: |
