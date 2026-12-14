@@ -1,0 +1,164 @@
+{
+  gnss-base,
+  hostPkgs,
+}:
+let
+  vmModule =
+    {
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      virtualisation.vmVariant = {
+        virtualisation = {
+          host.pkgs = hostPkgs;
+          qemu.forceAccel = true;
+          memorySize = 1024;
+          cores = 2;
+          diskSize = 2048;
+          graphics = false;
+          forwardPorts = [
+            {
+              from = "host";
+              host.port = 8080;
+              guest.port = 80;
+            }
+            {
+              from = "host";
+              host.port = 2222;
+              guest.port = 22;
+            }
+          ];
+        };
+
+        # Disable Pi 3 hardware/repart/swap/tailscale settings for local VM testing
+        hardware.bcm2837-rpi-3-b-plus.enable = lib.mkForce false;
+        image.repart.enable = lib.mkForce false;
+        swapDevices = lib.mkForce [ ];
+        services.tailscale.enable = lib.mkForce false;
+
+        # Work around macOS case-insensitive APFS store (~nix~case~hack~1 on ncurses/share/terminfo/l)
+        boot.initrd.systemd.contents."/etc/terminfo/l/linux".enable = lib.mkForce false;
+
+        # Direct root shell on the QEMU serial console
+        services.getty.autologinUser = "root";
+
+        # Bridge a remote raw UBX TCP stream (read-only) to /dev/ttyACM0 when
+        # gnss.tcp_source=HOST:PORT is passed on the kernel command line.
+        systemd.services.gnss-tcp-bridge = {
+          description = "Bridge remote TCP GNSS stream (read-only) to /dev/ttyACM0";
+          wantedBy = [ "multi-user.target" ];
+          after = [ "network-online.target" ];
+          wants = [ "network-online.target" ];
+          before = [ "str2str_tcp.service" ];
+          unitConfig = {
+            ConditionKernelCommandLine = "gnss.tcp_source";
+          };
+          serviceConfig = {
+            Type = "simple";
+            ExecStartPre = "${pkgs.coreutils}/bin/rm -f /dev/ttyACM0";
+            Restart = "always";
+            RestartSec = 2;
+          };
+          script = ''
+            source=""
+            for arg in $(cat /proc/cmdline); do
+              case "$arg" in
+                gnss.tcp_source=*)
+                  source="''${arg#gnss.tcp_source=}"
+                  ;;
+              esac
+            done
+
+            if [ -z "$source" ]; then
+              echo "gnss.tcp_source is empty; exiting"
+              exit 0
+            fi
+
+            echo "Bridging read-only TCP GNSS stream from $source to /dev/ttyACM0"
+            exec ${pkgs.socat}/bin/socat -d -U \
+              "PTY,link=/dev/ttyACM0,raw,echo=0,group=dialout,mode=0660" \
+              "TCP:''${source},keepalive"
+          '';
+        };
+
+        systemd.services.str2str_tcp = {
+          after = [ "gnss-tcp-bridge.service" ];
+          wants = [ "gnss-tcp-bridge.service" ];
+        };
+      };
+    };
+
+  vmSystem = gnss-base.extendModules {
+    modules = [ vmModule ];
+  };
+  vm = vmSystem.config.system.build.vm;
+in
+hostPkgs.writeShellApplication {
+  name = "gnss-base-vm";
+  text = ''
+    gnss_source="''${GNSS_TCP_SOURCE:-}"
+    fresh=0
+    qemu_args=()
+
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --gnss-source)
+          gnss_source="$2"
+          shift 2
+          ;;
+        --fresh)
+          fresh=1
+          shift
+          ;;
+        -h|--help)
+          cat <<'EOF'
+    Usage: gnss-base-vm [options] [-- <extra qemu args>]
+
+    Options:
+      --gnss-source HOST:PORT  Remote raw UBX TCP stream to bridge to /dev/ttyACM0
+                               (also configurable via GNSS_TCP_SOURCE)
+      --fresh                  Delete cached VM disk image before booting
+    EOF
+          exit 0
+          ;;
+        --)
+          shift
+          qemu_args+=("$@")
+          break
+          ;;
+        *)
+          qemu_args+=("$1")
+          shift
+          ;;
+      esac
+    done
+
+    cache_dir="''${XDG_CACHE_HOME:-$HOME/.cache}/gnss-base-vm"
+    mkdir -p "$cache_dir"
+    export NIX_DISK_IMAGE="''${NIX_DISK_IMAGE:-$cache_dir/gnss-base.qcow2}"
+
+    if [ "$fresh" -eq 1 ]; then
+      rm -f "$NIX_DISK_IMAGE"
+    fi
+
+    if [ -n "$gnss_source" ]; then
+      export QEMU_KERNEL_PARAMS="gnss.tcp_source=''${gnss_source}''${QEMU_KERNEL_PARAMS:+ $QEMU_KERNEL_PARAMS}"
+      gnss_status="''${gnss_source} -> /dev/ttyACM0 (read-only)"
+    else
+      gnss_status="disabled (pass --gnss-source HOST:PORT to enable)"
+    fi
+
+    cat <<EOF
+    Starting gnss-base VM (macOS HVF)...
+      RTKBase Web UI:  http://localhost:8080
+      SSH:             ssh -p 2222 root@localhost
+      GNSS TCP source: ''${gnss_status}
+      Disk image:      ''${NIX_DISK_IMAGE} (pass --fresh to reset)
+      Exit QEMU:       Ctrl-A X
+    EOF
+
+    exec ${vm}/bin/run-gnss-base-vm "''${qemu_args[@]}"
+  '';
+}

@@ -23,6 +23,7 @@ in
   services.rtkbase = {
     enable = true;
     port = 80;
+    webAuthentication = false;
     tcpHostAddr = "127.0.0.1";
     tcpPort = 5015;
     comPort = "ttyACM0";

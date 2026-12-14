@@ -257,6 +257,16 @@
       packages.aarch64-linux.gnss-base-image =
         nixosConfigurations.gnss-base.config.system.build.image-with-pmbr;
 
+      packages.aarch64-darwin.gnss-base-vm = import ./gnss-base/vm.nix {
+        inherit (nixosConfigurations) gnss-base;
+        hostPkgs = inputs.nixpkgs.legacyPackages.aarch64-darwin;
+      };
+
+      apps.aarch64-darwin.gnss-base-vm = {
+        type = "app";
+        program = "${inputs.self.packages.aarch64-darwin.gnss-base-vm}/bin/gnss-base-vm";
+      };
+
       checks.x86_64-linux.lab-hb = nixosConfigurations.lab-hb.config.system.build.toplevel;
 
       checks.aarch64-linux = {
