@@ -17,7 +17,7 @@ let
           qemu.forceAccel = true;
           memorySize = vars.memorySize;
           cores = 2;
-          diskSize = 8192;
+          diskSize = 10240;
           writableStoreUseTmpfs = false;
           graphics = false;
           forwardPorts = [
@@ -38,6 +38,14 @@ let
         hardware.bcm2837-rpi-3-b-plus.enable = lib.mkForce false;
         image.repart.enable = lib.mkForce false;
         services.tailscale.enable = lib.mkForce false;
+
+        # Re-enable /swapfile (qemu-vm.nix clears swapDevices with mkVMOverride, priority 10)
+        swapDevices = lib.mkOverride 9 [
+          {
+            device = "/swapfile";
+            size = 4 * 1024;
+          }
+        ];
 
         # Work around macOS case-insensitive APFS store (~nix~case~hack~1 on ncurses/share/terminfo/l)
         boot.initrd.systemd.contents."/etc/terminfo/l/linux".enable = lib.mkForce false;
