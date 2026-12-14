@@ -9,6 +9,7 @@ let
 
   lab-hb = readKey ./keys/lab-hb.pub;
   lab-rpi = readKey ./keys/lab-rpi.pub;
+  gnss-base = readKey ./keys/gnss-base.pub;
 in
 {
   "restic_password.age" = {
@@ -98,6 +99,10 @@ in
       lab-hb
       lab-rpi
     ];
+    armor = true;
+  };
+  "rtkbase_position.age" = {
+    publicKeys = users ++ [ gnss-base ];
     armor = true;
   };
 }

@@ -14,6 +14,9 @@ push host system args="":
     git push {{ system }} --force
     just switch {{ host }} {{ system }} {{ args }}
 
+fetch-system-key host system port="22":
+    ssh -p {{ port }} root@{{ host }} cat /etc/age/key.pub > secrets/keys/{{ system }}.pub
+
 wip host system args="":
     git ciaa
     just push {{ host }} {{ system }} {{ args }}

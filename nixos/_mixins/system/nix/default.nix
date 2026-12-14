@@ -18,6 +18,15 @@
     (lib.optionalAttrs vars.is.linux {
       documentation.nixos.enable = false;
 
+      # Prepare /etc/nixos as a push-ready git repo for onboarding & deploys
+      system.activationScripts.etcNixosGit.text = ''
+        if [ ! -d /etc/nixos/.git ]; then
+          ${pkgs.coreutils}/bin/mkdir -p /etc/nixos
+          ${pkgs.git}/bin/git -C /etc/nixos init -b main
+        fi
+        ${pkgs.git}/bin/git -C /etc/nixos config receive.denyCurrentBranch updateInstead
+      '';
+
       age.secrets.nix_ci_token.file = ../../../../secrets/nix_ci_token.age;
 
       nix.settings = {

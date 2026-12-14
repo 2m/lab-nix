@@ -20,6 +20,8 @@ in
   # Required by newer nixpkgs repart.nix (matthew-hardware does not set it yet)
   image.repart.enable = true;
 
+  age.secrets.rtkbase_position.file = ../secrets/rtkbase_position.age;
+
   services.rtkbase = {
     enable = true;
     port = 80;
@@ -29,6 +31,7 @@ in
     comPort = "ttyACM0";
     comPortSettings = "115200:8:n:1";
     receiverFormat = "ubx";
+    positionFile = config.age.secrets.rtkbase_position.path;
   };
 
   services.galmon = {

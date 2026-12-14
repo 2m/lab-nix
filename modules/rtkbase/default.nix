@@ -184,7 +184,18 @@ in
       type = lib.types.nullOr lib.types.str;
       default = null;
       example = "54.6872 25.2797 120.0";
-      description = "Initial base station coordinates (lat lon height).";
+      description = "Initial base station coordinates (lat lon height). Mutually exclusive with positionFile.";
+    };
+
+    positionFile = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      example = "/run/agenix/rtkbase_position";
+      description = ''
+        Path to a file containing initial base station coordinates (lat lon height),
+        read at runtime by rtkbase-init so coordinates stay out of the Nix store.
+        Mutually exclusive with position.
+      '';
     };
 
     webAuthentication = lib.mkOption {
@@ -204,6 +215,13 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = cfg.position == null || cfg.positionFile == null;
+        message = "services.rtkbase: `position` and `positionFile` are mutually exclusive.";
+      }
+    ];
+
     users.groups.${cfg.group} = { };
 
     users.users.${cfg.user} = {
@@ -278,6 +296,16 @@ in
           ${pkgs.gnused}/bin/sed -i \
             ${lib.concatStringsSep " \\\n            " sedEdits} \
             "${cfg.stateDir}/settings.conf"
+          ${lib.optionalString (cfg.positionFile != null) ''
+            if [ -r "${cfg.positionFile}" ]; then
+              position="$(${pkgs.coreutils}/bin/tr -d '\r\n' < "${cfg.positionFile}")"
+              escaped_position="$(printf '%s' "$position" | ${pkgs.gnused}/bin/sed 's/[\\&|]/\\&/g')"
+              ${pkgs.gnused}/bin/sed -i "s|^position=.*|position='$escaped_position'|" "${cfg.stateDir}/settings.conf"
+            else
+              echo "warning: rtkbase positionFile '${cfg.positionFile}' is not readable; skipping" >&2
+            fi
+          ''}
+          chmod 0640 "${cfg.stateDir}/settings.conf"
           chown ${cfg.user}:${cfg.group} "${cfg.stateDir}/settings.conf"
         fi
       '';
