@@ -98,6 +98,7 @@ in
     publicKeys = users ++ [
       lab-hb
       lab-rpi
+      gnss-base
     ];
     armor = true;
   };
