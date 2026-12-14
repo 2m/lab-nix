@@ -25,19 +25,6 @@
       connect-timeout = 10;
 
       warn-dirty = false;
-
-      trusted-public-keys = [
-        "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-        # nix-ci.com cache
-        "nix-ci:g3xV5BDTLtIBZr/A00IU1x0EtKKlb7YLgBN2SgYgM6A="
-      ];
-    };
-
-    determinateNixd = {
-      authentication.additionalNetrcSources = [
-        # nix-ci.com cache
-        "/Users/martynas/.netrc"
-      ];
     };
   };
 

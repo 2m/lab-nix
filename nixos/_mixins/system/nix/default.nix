@@ -42,7 +42,26 @@
       };
     })
     (lib.optionalAttrs vars.is.darwin {
-      determinateNix.customSettings.download-buffer-size = 524288000; # 500MB
+      determinateNix = {
+        customSettings = {
+          download-buffer-size = 524288000; # 500MB
+
+          # nix-ci cache
+          extra-substituters = [
+            "https://cache.nix-ci.com"
+          ];
+          extra-trusted-public-keys = [
+            "nix-ci:g3xV5BDTLtIBZr/A00IU1x0EtKKlb7YLgBN2SgYgM6A="
+          ];
+        };
+
+        determinateNixd = {
+          authentication.additionalNetrcSources = [
+            # nix-ci cache
+            "${vars.homeDir}/.netrc"
+          ];
+        };
+      };
     })
   ];
 }
