@@ -1,6 +1,7 @@
 {
   config,
   pkgs,
+  vars,
   ...
 }:
 let
@@ -140,6 +141,7 @@ in
 
     radarr = {
       enable = true;
+      settings.server.allowedHosts = "radarr.${vars.fqdn},localhost,127.0.0.1";
       config = {
         apiKey._secret = config.age.secrets.radarr_api_key.path;
         hostConfig = arrHostConfig;
@@ -148,6 +150,7 @@ in
 
     lidarr = {
       enable = true;
+      settings.server.allowedHosts = "lidarr.${vars.fqdn},localhost,127.0.0.1";
       config = {
         apiKey._secret = config.age.secrets.lidarr_api_key.path;
         hostConfig = arrHostConfig;
@@ -162,6 +165,7 @@ in
 
     prowlarr = {
       enable = true;
+      settings.server.allowedHosts = "prowlarr.${vars.fqdn},localhost,127.0.0.1";
       config = {
         apiKey._secret = config.age.secrets.prowlarr_api_key.path;
         hostConfig = arrHostConfig;
