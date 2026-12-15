@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   vars,
   ...
@@ -36,10 +37,6 @@ in
     ];
   };
 
-  environment.sessionVariables = {
-    LIBVA_DRIVER_NAME = "iHD";
-  };
-
   systemd.services.nixflix-storage-setup = {
     description = "Verify /mnt/storage is mounted before starting Nixflix services";
     unitConfig.RequiresMountsFor = [ "/mnt/storage" ];
@@ -54,6 +51,13 @@ in
     after = [ "nixflix-storage-setup.service" ];
     requires = [ "nixflix-storage-setup.service" ];
     unitConfig.RequiresMountsFor = [ "/mnt/storage" ];
+  };
+
+  # nixflix sets PrivateUsers = true on jellyfin.service, which breaks
+  # SupplementaryGroups = [ "video" "render" ] access to /dev/dri/renderD128.
+  systemd.services.jellyfin = {
+    environment.LIBVA_DRIVER_NAME = "iHD";
+    serviceConfig.PrivateUsers = lib.mkForce false;
   };
 
   nixflix = {
