@@ -8,7 +8,7 @@ let
   codeSigningKeyFile = ../../../includes/id_ecdsa.pub;
   ssh-load = pkgs.writeShellScriptBin "ssh-load" ''
     set -euo pipefail
-    for ref in op://ssh/id_ecdsa/id_ecdsa op://ssh/id_ed25519/id_ed25519; do
+    for ref in op://ssh/id_ecdsa/id_ecdsa op://ssh/id_ed25519_mikrotik/id_ed25519_mikrotik; do
       key=$(op read "$ref")
       printf '%s\n' "$key" | ${lib.getExe' pkgs.openssh "ssh-add"} -
     done
@@ -17,6 +17,9 @@ in
 {
   config = lib.mkIf vars.is.workstation {
     home.packages = [ ssh-load ];
+
+    # mikrotik only support pq keys since 7.26. Rotate once that is stablw
+    home.file.".ssh/id_ed25519_mikrotik.pub".source = ../../../includes/id_ed25519_mikrotik.pub;
 
     services.ssh-agent.enable = true;
 
