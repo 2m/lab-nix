@@ -22,10 +22,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    jellarr = {
-      url = "github:venkyr77/jellarr";
-      # inputs.nixpkgs.follows = "nixpkgs";
-      # allow following its own nixpkgs as pnpm deps hash can depend on it
+    nixflix = {
+      url = "github:kiriwalawren/nixflix";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     intel-gpu-exporter = {
@@ -127,7 +126,7 @@
                 home-manager.sharedModules = [ inputs.agenix.homeManagerModules.default ];
               }
               inputs.agenix.nixosModules.default
-              inputs.jellarr.nixosModules.default
+              inputs.nixflix.nixosModules.default
               inputs.intel-gpu-exporter.nixosModules.default
               inputs.watcharr.nixosModules.default
             ];

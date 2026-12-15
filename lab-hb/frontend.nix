@@ -33,11 +33,9 @@
           <dd>Jellyfin</dd>
           <dt><a href='https://radarr.${vars.fqdn}/'>https://radarr.${vars.fqdn}/</a></dt>
           <dd>Movies</dd>
-          <dt><a href='https://bazarr.${vars.fqdn}/'>https://bazarr.${vars.fqdn}/</a></dt>
-          <dd>Subtitles</dd>
           <dt><a href='https://lidarr.${vars.fqdn}/'>https://lidarr.${vars.fqdn}/</a></dt>
           <dd>Music</dd>
-          <dt><a href='https://jackett.${vars.fqdn}/'>https://jackett.${vars.fqdn}/</a></dt>
+          <dt><a href='https://prowlarr.${vars.fqdn}/'>https://prowlarr.${vars.fqdn}/</a></dt>
           <dd>Trackers</dd>
           <dt><a href='https://cook.${vars.fqdn}/'>https://cook.${vars.fqdn}/</a></dt>
           <dd>Recipes</dd>
@@ -103,23 +101,19 @@
       ${vars.tlsConfig}
     '';
     virtualHosts."https://jelly.${vars.fqdn}".extraConfig = ''
-      reverse_proxy http://localhost:8096
+      reverse_proxy http://localhost:${toString config.nixflix.jellyfin.network.internalHttpPort}
       ${vars.tlsConfig}
     '';
     virtualHosts."https://radarr.${vars.fqdn}".extraConfig = ''
-      reverse_proxy http://localhost:${toString config.services.radarr.settings.server.port}
+      reverse_proxy http://localhost:${toString config.nixflix.radarr.config.hostConfig.port}
       ${vars.tlsConfig}
     '';
-    virtualHosts."https://jackett.${vars.fqdn}".extraConfig = ''
-      reverse_proxy http://localhost:${toString config.services.jackett.port}
-      ${vars.tlsConfig}
-    '';
-    virtualHosts."https://bazarr.${vars.fqdn}".extraConfig = ''
-      reverse_proxy http://localhost:${toString config.services.bazarr.settings.general.port}
+    virtualHosts."https://prowlarr.${vars.fqdn}".extraConfig = ''
+      reverse_proxy http://localhost:${toString config.nixflix.prowlarr.config.hostConfig.port}
       ${vars.tlsConfig}
     '';
     virtualHosts."https://lidarr.${vars.fqdn}".extraConfig = ''
-      reverse_proxy http://localhost:${toString config.services.lidarr.settings.server.port}
+      reverse_proxy http://localhost:${toString config.nixflix.lidarr.config.hostConfig.port}
       ${vars.tlsConfig}
     '';
     virtualHosts."https://cook.${vars.fqdn}".extraConfig = ''

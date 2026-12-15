@@ -18,7 +18,7 @@
     ./frontend.nix
     ./grafana.nix
     ./history.nix
-    ./jellyfin.nix
+    ./media.nix
     ./monitoring.nix
     ./music.nix
     ./photos.nix
@@ -85,26 +85,6 @@
       configureNginx = false;
       localDomain = "track.${vars.fqdn}";
       webPort = 7000;
-    };
-    qbittorrent = {
-      enable = true;
-      package = pkgs.qbittorrent-nox;
-      webuiPort = 8080;
-      torrentingPort = 60413;
-    };
-    radarr.enable = true;
-    jackett.enable = true;
-    lidarr = {
-      enable = true;
-      # same user as radarr so bazarr can write subtitles to media dir
-      user = config.services.radarr.user;
-      group = config.services.radarr.group;
-    };
-    bazarr = {
-      enable = true;
-      # same user as radarr so bazarr can write subtitles to media dir
-      user = config.services.radarr.user;
-      group = config.services.radarr.group;
     };
     intel-gpu-exporter.enable = true;
     watcharr.enable = true;

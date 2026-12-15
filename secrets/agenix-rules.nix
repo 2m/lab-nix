@@ -35,15 +35,47 @@ in
     ];
     armor = true;
   };
-  "jellarr_api_key.age" = {
-    publicKeys = users ++ [ lab-hb ];
-    armor = true;
-  };
-  "jellarr_env.age" = {
+  "jellyfin_api_key.age" = {
     publicKeys = users ++ [ lab-hb ];
     armor = true;
   };
   "jellyfin_admin_password.age" = {
+    publicKeys = users ++ [ lab-hb ];
+    armor = true;
+  };
+  "radarr_api_key.age" = {
+    publicKeys = users ++ [ lab-hb ];
+    armor = true;
+  };
+  "lidarr_api_key.age" = {
+    publicKeys = users ++ [ lab-hb ];
+    armor = true;
+  };
+  "prowlarr_api_key.age" = {
+    publicKeys = users ++ [ lab-hb ];
+    armor = true;
+  };
+  "arr_password.age" = {
+    publicKeys = users ++ [ lab-hb ];
+    armor = true;
+  };
+  "qbittorrent_password.age" = {
+    publicKeys = users ++ [ lab-hb ];
+    armor = true;
+  };
+  "linkomanija_username.age" = {
+    publicKeys = users ++ [ lab-hb ];
+    armor = true;
+  };
+  "linkomanija_password.age" = {
+    publicKeys = users ++ [ lab-hb ];
+    armor = true;
+  };
+  "opensubtitles_username.age" = {
+    publicKeys = users ++ [ lab-hb ];
+    armor = true;
+  };
+  "opensubtitles_password.age" = {
     publicKeys = users ++ [ lab-hb ];
     armor = true;
   };

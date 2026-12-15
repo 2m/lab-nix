@@ -52,6 +52,7 @@ in
       exclude = [
         "/mnt/storage/.snapraid.content"
         "/mnt/storage/lost+found"
+        "/mnt/storage/downloads"
       ];
 
       backupPrepareCommand = "${pkgs.util-linux}/bin/mountpoint -q /mnt/storage";
@@ -62,7 +63,7 @@ in
 
       rcloneOptions = {
         drive-use-trash = false;
-        drive-chunk-size = "64M";  # matches pack size for fewer API requests
+        drive-chunk-size = "64M"; # matches pack size for fewer API requests
         tpslimit = "8"; # smooths API burstiness to prevent 403/429 throttling
         tpslimit-burst = "10"; # smooths API burstiness to prevent 403/429 throttling
       };
