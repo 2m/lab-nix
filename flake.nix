@@ -219,6 +219,12 @@
               inherit vars;
             };
           };
+        gnss-base-vm = gnssBaseVm.nixosConfiguration;
+      };
+
+      gnssBaseVm = import ./gnss-base/vm.nix {
+        inherit (nixosConfigurations) gnss-base;
+        hostPkgs = inputs.nixpkgs.legacyPackages.aarch64-darwin;
       };
     in
     {
@@ -256,10 +262,7 @@
       packages.aarch64-linux.gnss-base-image =
         nixosConfigurations.gnss-base.config.system.build.image-with-pmbr;
 
-      packages.aarch64-darwin.gnss-base-vm = import ./gnss-base/vm.nix {
-        inherit (nixosConfigurations) gnss-base;
-        hostPkgs = inputs.nixpkgs.legacyPackages.aarch64-darwin;
-      };
+      packages.aarch64-darwin.gnss-base-vm = gnssBaseVm.package;
 
       apps.aarch64-darwin.gnss-base-vm = {
         type = "app";
