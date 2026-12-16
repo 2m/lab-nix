@@ -41,3 +41,12 @@ darwin-rebuild system=current_hostname:
 
 update:
     nix flake update
+
+run-gnss-base-vm args:
+    nix run .#gnss-base-vm -- {{ args }}
+
+onboard-gnss-base-vm:
+    ssh-keygen -R "[localhost]:2222"
+    just fetch-system-key localhost gnss-base 2222
+    just rekey rtkbase_position; just rekey nix_ci_token
+    git cia "onboard gnss-base"
