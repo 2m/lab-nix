@@ -260,6 +260,33 @@ in
       "d ${cfg.stateDir}/logs 0750 ${cfg.user} ${cfg.group} - -"
     ];
 
+    # Sync position from positionFile into settings.conf at boot and whenever the
+    # file changes (e.g. agenix secret rotated), then restart services using it.
+    systemd.services.rtkbase-position-sync = lib.mkIf (cfg.positionFile != null) {
+      description = "Sync RTKBase position from ${cfg.positionFile}";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "rtkbase-init.service" ];
+      requires = [ "rtkbase-init.service" ];
+      unitConfig.ConditionPathExists = cfg.positionFile;
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStartPost = "-${pkgs.systemd}/bin/systemctl try-restart rtkbase_web.service str2str_ntrip_A.service str2str_ntrip_B.service str2str_local_ntrip_caster.service str2str_rtcm_svr.service str2str_rtcm_serial.service";
+      };
+      script = ''
+        position="$(tr -d '\r\n' < ${cfg.positionFile})"
+        sed -i "s|^position=.*|position='$position'|" ${cfg.stateDir}/settings.conf
+      '';
+      path = [
+        pkgs.coreutils
+        pkgs.gnused
+      ];
+    };
+
+    systemd.paths.rtkbase-position-sync = lib.mkIf (cfg.positionFile != null) {
+      wantedBy = [ "multi-user.target" ];
+      pathConfig.PathChanged = cfg.positionFile;
+    };
+
     systemd.services.rtkbase-init = {
       description = "Initialize and update mutable RTKBase state directory";
       wantedBy = [ "multi-user.target" ];
@@ -296,15 +323,6 @@ in
           ${pkgs.gnused}/bin/sed -i \
             ${lib.concatStringsSep " \\\n            " sedEdits} \
             "${cfg.stateDir}/settings.conf"
-          ${lib.optionalString (cfg.positionFile != null) ''
-            if [ -r "${cfg.positionFile}" ]; then
-              position="$(${pkgs.coreutils}/bin/tr -d '\r\n' < "${cfg.positionFile}")"
-              escaped_position="$(printf '%s' "$position" | ${pkgs.gnused}/bin/sed 's/[\\&|]/\\&/g')"
-              ${pkgs.gnused}/bin/sed -i "s|^position=.*|position='$escaped_position'|" "${cfg.stateDir}/settings.conf"
-            else
-              echo "warning: rtkbase positionFile '${cfg.positionFile}' is not readable; skipping" >&2
-            fi
-          ''}
           chmod 0640 "${cfg.stateDir}/settings.conf"
           chown ${cfg.user}:${cfg.group} "${cfg.stateDir}/settings.conf"
         fi
