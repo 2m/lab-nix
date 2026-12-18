@@ -28,8 +28,9 @@ in
     webAuthentication = false;
     tcpHostAddr = "127.0.0.1";
     tcpPort = 5015;
-    comPort = "ttyACM0";
+    comPort = "ttyGNSS";
     comPortSettings = "115200:8:n:1";
+    receiver = "U-blox_ZED-F9P";
     receiverFormat = "ubx";
     positionFile = config.age.secrets.rtkbase_position.path;
 

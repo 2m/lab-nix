@@ -58,6 +58,12 @@ let
       # Direct root shell on the QEMU serial console
       services.getty.autologinUser = "root";
 
+      # VM uses the socat PTY bridge on /dev/ttyACM0 instead of the USB receiver
+      services.rtkbase = {
+        comPort = lib.mkForce "ttyACM0";
+        receiver = lib.mkForce null;
+      };
+
       # Bridge a remote raw UBX TCP stream (read-only) to /dev/ttyACM0 when
       # gnss.tcp_source=HOST:PORT is passed on the kernel command line.
       systemd.services.gnss-tcp-bridge = {
