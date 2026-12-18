@@ -127,13 +127,13 @@ let
 in
 stdenvNoCC.mkDerivation rec {
   pname = "rtkbase";
-  version = "2.7.0";
+  version = "2.7.1";
 
   src = fetchFromGitHub {
     owner = "Stefal";
     repo = "rtkbase";
     rev = "v${version}";
-    hash = "sha256-glfqUScY8yS0eO6s17OgAi7AuB2jIvSBGouVmFHNEiY=";
+    hash = "sha256-gpHcYF/gVt5yWkJKC8f29l7LmG2+9lmbjsMrPPN+7Rc=";
   };
 
   nativeBuildInputs = [ makeWrapper ];
