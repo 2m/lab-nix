@@ -421,6 +421,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
+        ExecStartPost = "-${pkgs.systemd}/bin/systemctl --no-block try-restart rtkbase_web.service str2str_tcp.service str2str_ntrip_A.service str2str_ntrip_B.service str2str_local_ntrip_caster.service str2str_rtcm_svr.service str2str_rtcm_serial.service str2str_file.service";
       };
       script = ''
         stamp="${cfg.stateDir}/.nix-package"
@@ -447,6 +448,17 @@ in
           ${pkgs.gnused}/bin/sed -i \
             ${lib.concatStringsSep " \\\n            " sedEdits} \
             "${cfg.stateDir}/settings.conf"
+          chmod 0640 "${cfg.stateDir}/settings.conf"
+          chown ${cfg.user}:${cfg.group} "${cfg.stateDir}/settings.conf"
+        else
+          new_version="$(${pkgs.gnugrep}/bin/grep -m1 '^version=' "${cfg.stateDir}/settings.conf.default" || true)"
+          new_checkpoint="$(${pkgs.gnugrep}/bin/grep -m1 '^checkpoint_version=' "${cfg.stateDir}/settings.conf.default" || true)"
+          if [ -n "$new_version" ]; then
+            ${pkgs.gnused}/bin/sed -i "s|^version=.*|$new_version|" "${cfg.stateDir}/settings.conf"
+          fi
+          if [ -n "$new_checkpoint" ]; then
+            ${pkgs.gnused}/bin/sed -i "s|^checkpoint_version=.*|$new_checkpoint|" "${cfg.stateDir}/settings.conf"
+          fi
           chmod 0640 "${cfg.stateDir}/settings.conf"
           chown ${cfg.user}:${cfg.group} "${cfg.stateDir}/settings.conf"
         fi
