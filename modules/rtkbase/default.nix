@@ -48,10 +48,12 @@ let
     };
 
   hasLocalCasterConfig =
-    cfg.localNtripCaster.user != null
+    cfg.localNtripCaster.enable
+    || cfg.localNtripCaster.user != null
     || cfg.localNtripCaster.password != null
     || cfg.localNtripCaster.passwordFile != null
-    || cfg.localNtripCaster.port != null;
+    || cfg.localNtripCaster.port != null
+    || cfg.localNtripCaster.mountPoint != null;
 
   # Escape sed replacement strings safely
   escapeSed = lib.escape [
@@ -246,6 +248,17 @@ in
         description = "TCP port for the local NTRIP caster (local_ntripc_port). Defaults to RTKBase's built-in 2101 when unset.";
       };
 
+      mountPoint = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "BASE";
+        description = ''
+          Mountpoint name for the local NTRIP caster (local_ntripc_mnt_name).
+          Required by str2str; when unset and localNtripCaster.enable is true,
+          defaults to "BASE" if local_ntripc_mnt_name is currently empty in settings.conf.
+        '';
+      };
+
       openFirewall = lib.mkOption {
         type = lib.types.bool;
         default = cfg.openFirewall;
@@ -377,6 +390,12 @@ in
         ''}
         ${lib.optionalString (cfg.localNtripCaster.port != null) ''
           sed -i ${lib.escapeShellArg "s|^local_ntripc_port=.*|local_ntripc_port='${toString cfg.localNtripCaster.port}'|"} "$conf"
+        ''}
+        ${lib.optionalString (cfg.localNtripCaster.mountPoint != null) ''
+          sed -i ${lib.escapeShellArg "s|^local_ntripc_mnt_name=.*|local_ntripc_mnt_name='${escapeSed cfg.localNtripCaster.mountPoint}'|"} "$conf"
+        ''}
+        ${lib.optionalString (cfg.localNtripCaster.enable && cfg.localNtripCaster.mountPoint == null) ''
+          sed -i -E ${lib.escapeShellArg "s|^local_ntripc_mnt_name=(''|)$|local_ntripc_mnt_name='BASE'|"} "$conf"
         ''}
         chmod 0640 "$conf"
         chown ${lib.escapeShellArg "${cfg.user}:${cfg.group}"} "$conf"

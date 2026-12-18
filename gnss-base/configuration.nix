@@ -38,6 +38,7 @@ in
       user = "gps";
       password = "gps";
       port = 2101;
+      mountPoint = "BASE1";
     };
   };
 
