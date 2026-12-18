@@ -371,7 +371,7 @@ in
       ];
       serviceConfig = {
         Type = "oneshot";
-        ExecStartPost = "-${pkgs.systemd}/bin/systemctl try-restart rtkbase_web.service str2str_local_ntrip_caster.service";
+        ExecStartPost = "-${pkgs.systemd}/bin/systemctl --no-block try-restart rtkbase_web.service str2str_local_ntrip_caster.service";
       };
       script = ''
         conf=${lib.escapeShellArg "${toString cfg.stateDir}/settings.conf"}
