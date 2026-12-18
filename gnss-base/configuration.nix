@@ -32,6 +32,13 @@ in
     comPortSettings = "115200:8:n:1";
     receiverFormat = "ubx";
     positionFile = config.age.secrets.rtkbase_position.path;
+
+    localNtripCaster = {
+      enable = true;
+      user = "gps";
+      password = "gps";
+      port = 2101;
+    };
   };
 
   services.galmon = {

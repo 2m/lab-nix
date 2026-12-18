@@ -17,6 +17,7 @@ let
       extraAfter ? [ ],
       extraRequires ? [ ],
       extraWants ? [ ],
+      extraServiceConfig ? { },
     }:
     {
       inherit description wantedBy;
@@ -42,8 +43,15 @@ let
         ProtectHome = "read-only";
         ProtectSystem = "strict";
         ReadWritePaths = [ cfg.stateDir ];
-      };
+      }
+      // extraServiceConfig;
     };
+
+  hasLocalCasterConfig =
+    cfg.localNtripCaster.user != null
+    || cfg.localNtripCaster.password != null
+    || cfg.localNtripCaster.passwordFile != null
+    || cfg.localNtripCaster.port != null;
 
   # Escape sed replacement strings safely
   escapeSed = lib.escape [
@@ -204,6 +212,48 @@ in
       description = "Initial web UI authentication setting (web_authentification).";
     };
 
+    localNtripCaster = {
+      enable = lib.mkEnableOption "RTKBase local NTRIP caster (str2str_local_ntrip_caster.service)";
+
+      user = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "rover";
+        description = "Local NTRIP caster username (local_ntripc_user).";
+      };
+
+      password = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Local NTRIP caster password (local_ntripc_pwd). Mutually exclusive with localNtripCaster.passwordFile.";
+      };
+
+      passwordFile = lib.mkOption {
+        type = lib.types.nullOr lib.types.path;
+        default = null;
+        example = "/run/agenix/rtkbase_local_caster_password";
+        description = ''
+          Path to a file containing the local NTRIP caster password (local_ntripc_pwd),
+          read at runtime so the password stays out of the Nix store.
+          Mutually exclusive with localNtripCaster.password.
+        '';
+      };
+
+      port = lib.mkOption {
+        type = lib.types.nullOr lib.types.port;
+        default = null;
+        example = 2101;
+        description = "TCP port for the local NTRIP caster (local_ntripc_port). Defaults to RTKBase's built-in 2101 when unset.";
+      };
+
+      openFirewall = lib.mkOption {
+        type = lib.types.bool;
+        default = cfg.openFirewall;
+        defaultText = lib.literalExpression "config.services.rtkbase.openFirewall";
+        description = "Open the local NTRIP caster TCP port in the firewall when enabled.";
+      };
+    };
+
     extraSettings = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
       default = { };
@@ -219,6 +269,10 @@ in
       {
         assertion = cfg.position == null || cfg.positionFile == null;
         message = "services.rtkbase: `position` and `positionFile` are mutually exclusive.";
+      }
+      {
+        assertion = cfg.localNtripCaster.password == null || cfg.localNtripCaster.passwordFile == null;
+        message = "services.rtkbase.localNtripCaster: `password` and `passwordFile` are mutually exclusive.";
       }
     ];
 
@@ -237,7 +291,11 @@ in
       cfg.rtklibPackage
     ];
 
-    networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [ cfg.port ];
+    networking.firewall.allowedTCPPorts =
+      lib.optional cfg.openFirewall cfg.port
+      ++ lib.optional (cfg.localNtripCaster.enable && cfg.localNtripCaster.openFirewall) (
+        if cfg.localNtripCaster.port != null then cfg.localNtripCaster.port else 2101
+      );
 
     # Allow RTKBase web UI user to manage RTKBase/str2str systemd units without root
     security.polkit.enable = true;
@@ -285,6 +343,53 @@ in
     systemd.paths.rtkbase-position-sync = lib.mkIf (cfg.positionFile != null) {
       wantedBy = [ "multi-user.target" ];
       pathConfig.PathChanged = cfg.positionFile;
+    };
+
+    # Sync local NTRIP caster settings into settings.conf at boot, on config
+    # change, and whenever passwordFile changes, then restart affected services.
+    systemd.services.rtkbase-local-caster-sync = lib.mkIf hasLocalCasterConfig {
+      description = "Sync RTKBase local NTRIP caster settings";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "rtkbase-init.service" ];
+      requires = [ "rtkbase-init.service" ];
+      before = [
+        "rtkbase_web.service"
+        "str2str_local_ntrip_caster.service"
+      ];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStartPost = "-${pkgs.systemd}/bin/systemctl try-restart rtkbase_web.service str2str_local_ntrip_caster.service";
+      };
+      script = ''
+        conf=${lib.escapeShellArg "${toString cfg.stateDir}/settings.conf"}
+        ${lib.optionalString (cfg.localNtripCaster.user != null) ''
+          sed -i ${lib.escapeShellArg "s|^local_ntripc_user=.*|local_ntripc_user='${escapeSed cfg.localNtripCaster.user}'|"} "$conf"
+        ''}
+        ${lib.optionalString (cfg.localNtripCaster.password != null) ''
+          sed -i ${lib.escapeShellArg "s|^local_ntripc_pwd=.*|local_ntripc_pwd='${escapeSed cfg.localNtripCaster.password}'|"} "$conf"
+        ''}
+        ${lib.optionalString (cfg.localNtripCaster.passwordFile != null) ''
+          if [ -r ${lib.escapeShellArg (toString cfg.localNtripCaster.passwordFile)} ]; then
+            pwd="$(tr -d '\r\n' < ${lib.escapeShellArg (toString cfg.localNtripCaster.passwordFile)})"
+            escaped_pwd="$(printf '%s' "$pwd" | sed -e 's/[\\&|]/\\&/g')"
+            sed -i "s|^local_ntripc_pwd=.*|local_ntripc_pwd='$escaped_pwd'|" "$conf"
+          fi
+        ''}
+        ${lib.optionalString (cfg.localNtripCaster.port != null) ''
+          sed -i ${lib.escapeShellArg "s|^local_ntripc_port=.*|local_ntripc_port='${toString cfg.localNtripCaster.port}'|"} "$conf"
+        ''}
+        chmod 0640 "$conf"
+        chown ${lib.escapeShellArg "${cfg.user}:${cfg.group}"} "$conf"
+      '';
+      path = [
+        pkgs.coreutils
+        pkgs.gnused
+      ];
+    };
+
+    systemd.paths.rtkbase-local-caster-sync = lib.mkIf (cfg.localNtripCaster.passwordFile != null) {
+      wantedBy = [ "multi-user.target" ];
+      pathConfig.PathChanged = cfg.localNtripCaster.passwordFile;
     };
 
     systemd.services.rtkbase-init = {
@@ -397,8 +502,22 @@ in
     systemd.services.str2str_local_ntrip_caster = mkStr2StrService {
       description = "RTKBase local NTRIP caster";
       castArgs = "in_tcp out_local_caster";
-      extraAfter = [ "str2str_tcp.service" ];
+      wantedBy = lib.optional cfg.localNtripCaster.enable "multi-user.target";
+      extraAfter = [
+        "str2str_tcp.service"
+      ]
+      ++ lib.optional hasLocalCasterConfig "rtkbase-local-caster-sync.service";
       extraRequires = [ "str2str_tcp.service" ];
+      extraServiceConfig =
+        let
+          cap = lib.optional (
+            cfg.localNtripCaster.port != null && cfg.localNtripCaster.port < 1024
+          ) "CAP_NET_BIND_SERVICE";
+        in
+        lib.optionalAttrs (cap != [ ]) {
+          AmbientCapabilities = cap;
+          CapabilityBoundingSet = cap;
+        };
     };
 
     systemd.services.str2str_rtcm_svr = mkStr2StrService {
