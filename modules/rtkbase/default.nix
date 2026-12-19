@@ -338,10 +338,14 @@ in
       wantedBy = [ "multi-user.target" ];
       after = [ "rtkbase-init.service" ];
       requires = [ "rtkbase-init.service" ];
+      before = [
+        "rtkbase_web.service"
+        "rtkbase-local-caster-sync.service"
+      ];
       unitConfig.ConditionPathExists = cfg.positionFile;
       serviceConfig = {
         Type = "oneshot";
-        ExecStartPost = "-${pkgs.systemd}/bin/systemctl try-restart rtkbase_web.service str2str_ntrip_A.service str2str_ntrip_B.service str2str_local_ntrip_caster.service str2str_rtcm_svr.service str2str_rtcm_serial.service";
+        ExecStartPost = "-${pkgs.systemd}/bin/systemctl --no-block try-restart rtkbase_web.service str2str_ntrip_A.service str2str_ntrip_B.service str2str_local_ntrip_caster.service str2str_rtcm_svr.service str2str_rtcm_serial.service";
       };
       script = ''
         position="$(tr -d '\r\n' < ${cfg.positionFile})"
