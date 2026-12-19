@@ -338,10 +338,6 @@ in
       wantedBy = [ "multi-user.target" ];
       after = [ "rtkbase-init.service" ];
       requires = [ "rtkbase-init.service" ];
-      before = [
-        "rtkbase_web.service"
-        "rtkbase-local-caster-sync.service"
-      ];
       unitConfig.ConditionPathExists = cfg.positionFile;
       serviceConfig = {
         Type = "oneshot";
@@ -349,11 +345,15 @@ in
       };
       script = ''
         position="$(tr -d '\r\n' < ${cfg.positionFile})"
-        sed -i "s|^position=.*|position='$position'|" ${cfg.stateDir}/settings.conf
+        (
+          flock 9
+          sed -i "s|^position=.*|position='$position'|" ${cfg.stateDir}/settings.conf
+        ) 9>${lib.escapeShellArg "${toString cfg.stateDir}/.settings.lock"}
       '';
       path = [
         pkgs.coreutils
         pkgs.gnused
+        pkgs.util-linux
       ];
     };
 
@@ -379,34 +379,38 @@ in
       };
       script = ''
         conf=${lib.escapeShellArg "${toString cfg.stateDir}/settings.conf"}
-        ${lib.optionalString (cfg.localNtripCaster.user != null) ''
-          sed -i ${lib.escapeShellArg "s|^local_ntripc_user=.*|local_ntripc_user='${escapeSed cfg.localNtripCaster.user}'|"} "$conf"
-        ''}
-        ${lib.optionalString (cfg.localNtripCaster.password != null) ''
-          sed -i ${lib.escapeShellArg "s|^local_ntripc_pwd=.*|local_ntripc_pwd='${escapeSed cfg.localNtripCaster.password}'|"} "$conf"
-        ''}
-        ${lib.optionalString (cfg.localNtripCaster.passwordFile != null) ''
-          if [ -r ${lib.escapeShellArg (toString cfg.localNtripCaster.passwordFile)} ]; then
-            pwd="$(tr -d '\r\n' < ${lib.escapeShellArg (toString cfg.localNtripCaster.passwordFile)})"
-            escaped_pwd="$(printf '%s' "$pwd" | sed -e 's/[\\&|]/\\&/g')"
-            sed -i "s|^local_ntripc_pwd=.*|local_ntripc_pwd='$escaped_pwd'|" "$conf"
-          fi
-        ''}
-        ${lib.optionalString (cfg.localNtripCaster.port != null) ''
-          sed -i ${lib.escapeShellArg "s|^local_ntripc_port=.*|local_ntripc_port='${toString cfg.localNtripCaster.port}'|"} "$conf"
-        ''}
-        ${lib.optionalString (cfg.localNtripCaster.mountPoint != null) ''
-          sed -i ${lib.escapeShellArg "s|^local_ntripc_mnt_name=.*|local_ntripc_mnt_name='${escapeSed cfg.localNtripCaster.mountPoint}'|"} "$conf"
-        ''}
-        ${lib.optionalString (cfg.localNtripCaster.enable && cfg.localNtripCaster.mountPoint == null) ''
-          sed -i -E ${lib.escapeShellArg "s|^local_ntripc_mnt_name=(''|)$|local_ntripc_mnt_name='BASE'|"} "$conf"
-        ''}
-        chmod 0640 "$conf"
-        chown ${lib.escapeShellArg "${cfg.user}:${cfg.group}"} "$conf"
+        (
+          flock 9
+          ${lib.optionalString (cfg.localNtripCaster.user != null) ''
+            sed -i ${lib.escapeShellArg "s|^local_ntripc_user=.*|local_ntripc_user='${escapeSed cfg.localNtripCaster.user}'|"} "$conf"
+          ''}
+          ${lib.optionalString (cfg.localNtripCaster.password != null) ''
+            sed -i ${lib.escapeShellArg "s|^local_ntripc_pwd=.*|local_ntripc_pwd='${escapeSed cfg.localNtripCaster.password}'|"} "$conf"
+          ''}
+          ${lib.optionalString (cfg.localNtripCaster.passwordFile != null) ''
+            if [ -r ${lib.escapeShellArg (toString cfg.localNtripCaster.passwordFile)} ]; then
+              pwd="$(tr -d '\r\n' < ${lib.escapeShellArg (toString cfg.localNtripCaster.passwordFile)})"
+              escaped_pwd="$(printf '%s' "$pwd" | sed -e 's/[\\&|]/\\&/g')"
+              sed -i "s|^local_ntripc_pwd=.*|local_ntripc_pwd='$escaped_pwd'|" "$conf"
+            fi
+          ''}
+          ${lib.optionalString (cfg.localNtripCaster.port != null) ''
+            sed -i ${lib.escapeShellArg "s|^local_ntripc_port=.*|local_ntripc_port='${toString cfg.localNtripCaster.port}'|"} "$conf"
+          ''}
+          ${lib.optionalString (cfg.localNtripCaster.mountPoint != null) ''
+            sed -i ${lib.escapeShellArg "s|^local_ntripc_mnt_name=.*|local_ntripc_mnt_name='${escapeSed cfg.localNtripCaster.mountPoint}'|"} "$conf"
+          ''}
+          ${lib.optionalString (cfg.localNtripCaster.enable && cfg.localNtripCaster.mountPoint == null) ''
+            sed -i -E ${lib.escapeShellArg "s|^local_ntripc_mnt_name=(''|)$|local_ntripc_mnt_name='BASE'|"} "$conf"
+          ''}
+          chmod 0640 "$conf"
+          chown ${lib.escapeShellArg "${cfg.user}:${cfg.group}"} "$conf"
+        ) 9>${lib.escapeShellArg "${toString cfg.stateDir}/.settings.lock"}
       '';
       path = [
         pkgs.coreutils
         pkgs.gnused
+        pkgs.util-linux
       ];
     };
 
