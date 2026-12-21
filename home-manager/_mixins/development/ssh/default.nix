@@ -21,7 +21,8 @@ in
     # mikrotik only support pq keys since 7.26. Rotate once that is stablw
     home.file.".ssh/id_ed25519_mikrotik.pub".source = ../../../includes/id_ed25519_mikrotik.pub;
 
-    services.ssh-agent.enable = true;
+    # macOS already runs its own launchd ssh-agent (com.openssh.ssh-agent)
+    services.ssh-agent.enable = !vars.is.darwin;
 
     programs.ssh = {
       enable = true;
