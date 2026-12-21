@@ -274,6 +274,7 @@
       checks.aarch64-linux = {
         lab-rpi = nixosConfigurations.lab-rpi.config.system.build.toplevel;
         gnss-base = nixosConfigurations.gnss-base.config.system.build.toplevel;
+        gnss-base-vm = nixosConfigurations.gnss-base-vm.config.system.build.toplevel;
       };
     };
 }
