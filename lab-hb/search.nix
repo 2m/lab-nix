@@ -26,6 +26,16 @@ in
           server.port = port;
           server.secret_key = "$SEARX_SECRET_KEY";
           categories_as_tabs = {
+            general = { };
+            images = { };
+            videos = { };
+            news = { };
+            map = { };
+            music = { };
+            it = { };
+            science = { };
+            files = { };
+            "social media" = { };
             books = { };
           };
           engines = [
