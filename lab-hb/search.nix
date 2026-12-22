@@ -25,6 +25,29 @@ in
         settings = {
           server.port = port;
           server.secret_key = "$SEARX_SECRET_KEY";
+          categories_as_tabs = {
+            books = { };
+          };
+          engines = [
+            {
+              name = "brave";
+              disabled = true;
+            }
+            {
+              name = "ethical book search";
+              engine = "xpath";
+              shortcut = "ebs";
+              categories = [ "books" ];
+              search_url = "https://www.ethicalbooksearch.com/uk/search?query={query}";
+              # Placeholder selectors: ethicalbooksearch.com is behind Anubis PoW,
+              # so update these after inspecting a rendered results page in a browser.
+              results_xpath = "//div[contains(@class, 'result')]";
+              url_xpath = ".//a/@href";
+              title_xpath = ".//a";
+              content_xpath = ".//p";
+              disabled = false;
+            }
+          ];
         };
         environmentFile = config.age.secrets.searx.path;
       };
