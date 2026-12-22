@@ -1,6 +1,43 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   port = config.services.searx.port;
+
+  # Generic offline SearXNG engine that returns a direct clickable link to a
+  # site's search URL without making HTTP requests (useful for sites behind
+  # Anubis or other JS anti-bot checks).
+  urlLinkEngine = pkgs.writeText "url_link.py" ''
+    from urllib.parse import quote_plus
+    from searx.result_types import EngineResults
+
+    engine_type = "offline"
+    categories = ["general"]
+    disabled = False
+    timeout = 2.0
+
+    search_url = ""
+    title_template = 'Search for "{query}"'
+    description = ""
+
+
+    def search(query, params):
+        res = EngineResults()
+        if not search_url:
+            return res
+        url = search_url.format(query=quote_plus(query))
+        res.add(
+            res.types.MainResult(
+                url=url,
+                title=title_template.format(query=query),
+                content=description,
+            )
+        )
+        return res
+  '';
 in
 {
   options = {
@@ -21,6 +58,11 @@ in
     services = {
       searx = {
         enable = true;
+        package = pkgs.searxng.overrideAttrs (old: {
+          postInstall = (old.postInstall or "") + ''
+            cp ${urlLinkEngine} $out/${pkgs.searxng.pythonModule.sitePackages}/searx/engines/url_link.py
+          '';
+        });
         domain = "search.lab.2m.lt";
         settings = {
           server.port = port;
@@ -32,16 +74,12 @@ in
             }
             {
               name = "ethical book search";
-              engine = "xpath";
+              engine = "url_link";
               shortcut = "ebs";
               categories = [ "books" ];
               search_url = "https://www.ethicalbooksearch.com/uk/search?query={query}";
-              # Placeholder selectors: ethicalbooksearch.com is behind Anubis PoW,
-              # so update these after inspecting a rendered results page in a browser.
-              results_xpath = "//div[contains(@class, 'result')]";
-              url_xpath = ".//a/@href";
-              title_xpath = ".//a";
-              content_xpath = ".//p";
+              title_template = ''Search Ethical Book Search for "{query}"'';
+              description = "Open Ethical Book Search directly in your browser.";
               disabled = false;
             }
           ];
