@@ -114,6 +114,7 @@ in
           skip-provider-button = true;
           approval-prompt = "auto"; # do not show the screen of what oauth2-proxy requests from dex
           code-challenge-method = "S256";
+          cookie-csrf-per-request = true; # prevent parallel requests (e.g. favicon/API) from overwriting the PKCE code_verifier cookie
 
           oidc-email-claim = "name"; # place dex username to X-Auth-Request-Email header
           set-xauthrequest = true; # set X-Auth-Request-Email header after auth
