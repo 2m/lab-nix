@@ -96,7 +96,7 @@
         enable = true;
         headerName = "X-User";
         autoLogin = true;
-        logoutUrl = "https://oauth.${vars.fqdn}/oauth2/sign_out";
+        logoutUrl = "https://oauth.${vars.fqdn}/oauth2/sign_out?rd=https%3A%2F%2F${vars.fqdn}";
       };
     };
   };
