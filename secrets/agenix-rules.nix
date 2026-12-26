@@ -138,4 +138,8 @@ in
     publicKeys = users ++ [ gnss-base ];
     armor = true;
   };
+  "watcharr_jwt_secret.age" = {
+    publicKeys = users ++ [ lab-hb ];
+    armor = true;
+  };
 }

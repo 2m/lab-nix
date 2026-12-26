@@ -77,6 +77,8 @@
     };
   };
 
+  age.secrets.watcharr_jwt_secret.file = ../secrets/watcharr_jwt_secret.age;
+
   services = {
     thelounge.enable = true;
     lubelogger.enable = true;
@@ -87,7 +89,16 @@
       webPort = 7000;
     };
     intel-gpu-exporter.enable = true;
-    watcharr.enable = true;
+    watcharr = {
+      enable = true;
+      jwtSecretFile = config.age.secrets.watcharr_jwt_secret.path;
+      headerAuth = {
+        enable = true;
+        headerName = "X-User";
+        autoLogin = true;
+        logoutUrl = "https://oauth.${vars.fqdn}/oauth2/sign_out";
+      };
+    };
   };
 
   services.samba = {
