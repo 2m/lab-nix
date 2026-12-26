@@ -7,6 +7,7 @@
     with pkgs;
     [
       whosthere
+      trippy # better traceroute
     ];
   };
 }
