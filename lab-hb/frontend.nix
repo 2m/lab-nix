@@ -4,6 +4,33 @@
   vars,
   ...
 }:
+let
+  oauth2Proxy = upstream: ''
+    request_header -X-Auth-Request-Email
+    request_header -X-User
+
+    reverse_proxy https://oauth.${vars.fqdn} {
+      method GET
+      rewrite /oauth2/auth
+      header_up X-Forwarded-Method {method}
+      header_up X-Forwarded-Uri {uri}
+
+      @authenticated status 2xx
+      handle_response @authenticated {
+        request_header X-Auth-Request-Email {rp.header.X-Auth-Request-Email}
+      }
+
+      @unauthorized status 401
+      handle_response @unauthorized {
+        redir https://oauth.${vars.fqdn}/oauth2/start?rd={scheme}://{host}{uri}
+      }
+    }
+
+    reverse_proxy ${upstream} {
+      header_up X-User {header.X-Auth-Request-Email}
+    }
+  '';
+in
 {
   services.caddy = {
     enable = true;
@@ -19,7 +46,7 @@
         <dl>
           <dt><a href='https://irc.${vars.fqdn}'>https://irc.${vars.fqdn}</a></dt>
           <dd>The Lounge IRC Web client</dd>
-          <dt><a href='https://books.${vars.fqdn}'>https://books.${vars.fqdn}</a> <a href='https://books-oauth.${vars.fqdn}'>https://books-oauth.${vars.fqdn}</a></dt>
+          <dt><a href='https://books.${vars.fqdn}'>https://books.${vars.fqdn}</a> <a href='https://books-basic.${vars.fqdn}'>https://books-basic.${vars.fqdn}</a></dt>
           <dd>Books library - Calibre</dd>
           <dt><a href='https://mon.${vars.fqdn}'>https://mon.${vars.fqdn}</a></dt>
           <dd>Server monitoring</dd>
@@ -60,7 +87,7 @@
           <dd>Syncthing</dd>
           <dt><a href='https://search.${vars.fqdn}/'>https://search.${vars.fqdn}/</a></dt>
           <dd>SearXNG</dd>
-          <dt><a href='https://watchlist.${vars.fqdn}/'>https://watchlist.${vars.fqdn}/</a></dt>
+          <dt><a href='https://watchlist.${vars.fqdn}/'>https://watchlist.${vars.fqdn}/</a> <a href='https://watchlist-basic.${vars.fqdn}/'>https://watchlist-basic.${vars.fqdn}/</a></dt>
           <dd>TV and Movie watchlist - Watcharr</dd>
           <dt><a href='https://atm.${vars.fqdn}/'>https://atm.${vars.fqdn}/</a></dt>
           <dd>Automation - n8n</dd>
@@ -81,7 +108,13 @@
       ${vars.tlsConfig}
     '';
     virtualHosts."https://books.${vars.fqdn}".extraConfig = ''
-      reverse_proxy http://localhost:${toString config.services.calibre-web.listen.port}
+      ${oauth2Proxy "http://localhost:${toString config.services.calibre-web.listen.port}"}
+      ${vars.tlsConfig}
+    '';
+    virtualHosts."https://books-basic.${vars.fqdn}".extraConfig = ''
+      reverse_proxy http://localhost:${toString config.services.calibre-web.listen.port} {
+        header_up -X-User
+      }
       ${vars.tlsConfig}
     '';
     virtualHosts."https://mon.${vars.fqdn}".extraConfig = ''
@@ -148,30 +181,6 @@
       reverse_proxy http://localhost:${toString config.services.oauth2-proxy.port}
       ${vars.tlsConfig}
     '';
-    virtualHosts."https://books-oauth.${vars.fqdn}".extraConfig = ''
-      reverse_proxy https://oauth.${vars.fqdn} {
-        method GET
-        rewrite /oauth2/auth
-        header_up X-Forwarded-Method {method}
-        header_up X-Forwarded-Uri {uri}
-
-        @authenticated status 2xx
-        handle_response @authenticated {
-          request_header X-Auth-Request-Email {rp.header.X-Auth-Request-Email}
-        }
-
-        @unauthorized status 401
-        handle_response @unauthorized {
-          redir https://oauth.${vars.fqdn}/oauth2/start?rd={scheme}://{host}{uri}
-        }
-      }
-
-      reverse_proxy https://books.${vars.fqdn} {
-        header_up Host books.${vars.fqdn}
-        header_up X-User {header.X-Auth-Request-Email}
-      }
-      ${vars.tlsConfig}
-    '';
     virtualHosts."https://st.${vars.fqdn}".extraConfig = ''
       reverse_proxy http://localhost:8384
       ${vars.tlsConfig}
@@ -181,7 +190,13 @@
       ${vars.tlsConfig}
     '';
     virtualHosts."https://watchlist.${vars.fqdn}".extraConfig = ''
-      reverse_proxy http://localhost:${toString config.services.watcharr.uiPort}
+      ${oauth2Proxy "http://localhost:${toString config.services.watcharr.uiPort}"}
+      ${vars.tlsConfig}
+    '';
+    virtualHosts."https://watchlist-basic.${vars.fqdn}".extraConfig = ''
+      reverse_proxy http://localhost:${toString config.services.watcharr.uiPort} {
+        header_up -X-User
+      }
       ${vars.tlsConfig}
     '';
     virtualHosts."https://atm.${vars.fqdn}".extraConfig = ''
