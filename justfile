@@ -48,7 +48,7 @@ update-pkg flake pkg=flake *args:
 
 update-pkgs *args:
     just update-pkg watcharr watcharr -s ui {{ args }}
-    just update-pkg rtkbase rtklib {{ args }}
+    just update-pkg rtkbase rtklib --use-github-releases {{ args }}
     just update-pkg rtkbase rtkbase {{ args }}
     just update-pkg galmon galmon --version=branch {{ args }}
     just update-pkg lazyhelm lazyhelm {{ args }}

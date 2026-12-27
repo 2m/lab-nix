@@ -6,14 +6,14 @@
 
 python3Packages.buildPythonApplication (finalAttrs: {
   pname = "nothing-less";
-  version = "1.17.0";
+  version = "2.2.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "mpryor";
     repo = "nothing-less";
     tag = finalAttrs.version;
-    hash = "sha256-6J75PFZbMRWc3f3hRhIhyFCwSAJDrmVVXEEyPnweWJY=";
+    hash = "sha256-NkOqP6g6vMGgtHO09jyxE7sk3gbGWjnP5UK8qP25HRw=";
   };
 
   build-system = with python3Packages; [
