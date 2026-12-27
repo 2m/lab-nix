@@ -1,13 +1,12 @@
 {
   lib,
-  python3Packages,
+  rustPlatform,
   fetchFromGitHub,
 }:
 
-python3Packages.buildPythonApplication (finalAttrs: {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "nothing-less";
   version = "2.2.0";
-  pyproject = true;
 
   src = fetchFromGitHub {
     owner = "mpryor";
@@ -16,17 +15,7 @@ python3Packages.buildPythonApplication (finalAttrs: {
     hash = "sha256-NkOqP6g6vMGgtHO09jyxE7sk3gbGWjnP5UK8qP25HRw=";
   };
 
-  build-system = with python3Packages; [
-    poetry-core
-  ];
-
-  dependencies = with python3Packages; [
-    packaging
-    pyperclip
-    textual
-  ];
-
-  pythonImportsCheck = [ "nless" ];
+  cargoHash = "sha256-sc8vJtnRGhQQqgkeQiUP4Q/w5TtP08VWoAQ5byz5hPc=";
 
   meta = {
     description = "TUI pager with advanced support for tabular data, inferring/swapping delimiters, and real-time event parsing";
