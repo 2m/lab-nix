@@ -7,6 +7,7 @@ let
   galmon = import ./flakes/galmon { inherit pkgs; };
   lazyhelm = import ./flakes/lazyhelm { inherit pkgs; };
   nothing-less = import ./flakes/nothing-less { inherit pkgs; };
+  intel-gpu-exporter = import ./flakes/intel-gpu-exporter { inherit pkgs; };
 in
 {
   inherit (watcharr) watcharr;
@@ -14,6 +15,11 @@ in
   inherit (galmon) galmon;
   inherit (lazyhelm) lazyhelm;
   inherit (nothing-less) nothing-less;
+  inherit (intel-gpu-exporter) intel-gpu-exporter;
 
-  nixosModules = watcharr.nixosModules // rtkbase.nixosModules // galmon.nixosModules;
+  nixosModules =
+    watcharr.nixosModules
+    // rtkbase.nixosModules
+    // galmon.nixosModules
+    // intel-gpu-exporter.nixosModules;
 }

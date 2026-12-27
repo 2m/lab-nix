@@ -22,9 +22,11 @@ buildGoModule rec {
   '';
 
   meta = with lib; {
-    description = "Exports GPU statistics for Intel Quick Sync Video GPU's ";
+    description = "Exports GPU statistics for Intel Quick Sync Video GPUs";
     homepage = "https://github.com/clambin/intel-gpu-exporter";
     license = licenses.mit;
+    platforms = platforms.linux;
+    mainProgram = "intel-gpu-exporter";
     maintainers = [ ];
   };
 }
