@@ -7,7 +7,7 @@
 lib.mkIf vars.is.workstation {
   home = {
     packages = [
-      (pkgs.callPackage ../../../../pkgs/lazyhelm { })
+      (pkgs.callPackage ../../../../flakes/lazyhelm/package.nix { })
     ];
   };
 }
