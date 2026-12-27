@@ -265,18 +265,18 @@
         "type": "github"
       }
     },
-    "galmon-service": {
+    "galmon": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "path": "./flakes/galmon-service",
+        "path": "./flakes/galmon",
         "type": "path"
       },
       "original": {
-        "path": "./flakes/galmon-service",
+        "path": "./flakes/galmon",
         "type": "path"
       },
       "parent": []
@@ -822,7 +822,7 @@
         "alacritty-theme": "alacritty-theme",
         "chirpstack": "chirpstack",
         "determinate": "determinate",
-        "galmon-service": "galmon-service",
+        "galmon": "galmon",
         "home-manager": "home-manager",
         "intel-gpu-exporter": "intel-gpu-exporter",
         "matthew-hardware": "matthew-hardware",

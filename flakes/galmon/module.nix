@@ -80,7 +80,7 @@ in
 
     package = lib.mkOption {
       type = lib.types.package;
-      default = pkgs.callPackage ../../pkgs/galmon { };
+      default = pkgs.callPackage ./package.nix { };
       description = "Galmon package to run.";
     };
 

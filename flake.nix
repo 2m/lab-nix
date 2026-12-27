@@ -42,8 +42,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    galmon-service = {
-      url = "./flakes/galmon-service";
+    galmon = {
+      url = "./flakes/galmon";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -213,7 +213,7 @@
               ./gnss-base/configuration.nix
               inputs.agenix.nixosModules.default
               inputs.rtkbase.nixosModules.default
-              inputs.galmon-service.nixosModules.default
+              inputs.galmon.nixosModules.default
             ];
             specialArgs = inputs // {
               inherit vars;
