@@ -42,6 +42,19 @@ darwin-rebuild system=current_hostname:
 update:
     nix flake update
 
+update-pkg flake pkg=flake *args:
+    nix flake update --flake ./flakes/{{ flake }}
+    nix run nixpkgs#nix-update -- --flake --file flakes/{{ flake }} {{ args }} {{ pkg }}
+
+update-pkgs *args:
+    just update-pkg watcharr watcharr -s ui {{ args }}
+    just update-pkg rtkbase rtklib {{ args }}
+    just update-pkg rtkbase rtkbase {{ args }}
+    just update-pkg galmon galmon --version=branch {{ args }}
+    just update-pkg lazyhelm lazyhelm {{ args }}
+    just update-pkg nothing-less nothing-less {{ args }}
+    just update-pkg intel-gpu-exporter intel-gpu-exporter {{ args }}
+
 run-gnss-base-vm args:
     nix run .#gnss-base-vm -- {{ args }}
 

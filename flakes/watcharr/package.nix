@@ -3,8 +3,8 @@ let
   src = pkgs.fetchFromGitHub {
     owner = "sbondCo";
     repo = "Watcharr";
-    rev = "v4.2.1";
-    hash = "sha256-PGKRQW0/+7GZJaDyGDVRvLVirxUTmbbPdDbIkVcZcQo=";
+    rev = "v4.6.1";
+    hash = "sha256-uctjSGhSKBb8HjcAU59ABvOiF+qh7aO7+/j1LBphFqw=";
   };
 
   ui = pkgs.buildNpmPackage {
@@ -12,7 +12,7 @@ let
     version = "4.2.1";
     inherit src;
     nodejs = pkgs.nodejs_24;
-    npmDepsHash = "sha256-O0EctG2CYUtS+nI8ID5SerA3u2QavcYeuQ8cWSIvr40=";
+    npmDepsHash = "sha256-9NFUwRygdpQG9tf4qNfyKPAN1/MroToHEOVyzzUA6Vw=";
     installPhase = ''
       runHook preInstall
       mkdir -p $out
@@ -23,7 +23,7 @@ let
 in
 pkgs.buildGoModule {
   pname = "watcharr";
-  version = "4.2.1";
+  version = "4.6.1";
   inherit src;
   modRoot = "server";
   subPackages = [ "." ];
@@ -40,6 +40,7 @@ pkgs.buildGoModule {
     mkdir -p "$out/ui"
     cp -r ${ui}/build/. "$out/ui/"
   '';
+  passthru = { inherit ui; };
   meta = with lib; {
     description = "Self-hostable watched list (movies, TV, anime, games)";
     homepage = "https://watcharr.app";
