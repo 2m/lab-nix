@@ -1,11 +1,10 @@
 {
-  pkgs, ...
+  pkgs,
+  ...
 }:
 {
   home = {
-    packages =
-    with pkgs;
-    [
+    packages = with pkgs; [
       whosthere
       trippy # better traceroute
     ];

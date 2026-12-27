@@ -37,12 +37,15 @@ in
         {
           ageHostKey.text = generateHostKey;
         }
-        # agenixInstall is ony defined when host has at least one secret,
-        # check for that (age.enable) before adding dependency on agenixInstall
-        (lib.mkIf config.age.enable {
-          # always run agenix after we are sure keys are there
-          agenixInstall.deps = [ "ageHostKey" ];
-        })
+        # agenixInstall is only defined when the host has at least one secret and
+        # agenix is using activationScripts (not systemd-sysusers / userborn,
+        # where agenix-install-secrets.service runs after activationScripts).
+        (lib.mkIf (config.age.enable && !config.systemd.sysusers.enable && !config.services.userborn.enable)
+          {
+            # always run agenix after we are sure keys are there
+            agenixInstall.deps = [ "ageHostKey" ];
+          }
+        )
       ]
     else
       {

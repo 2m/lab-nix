@@ -13,7 +13,7 @@ in
   config = lib.mkMerge [
     {
       environment.systemPackages = with pkgs; [
-        git # for pushing initial nixos config
+        gitMinimal # for pushing initial nixos config
       ];
 
       # speedup system builds
@@ -26,9 +26,9 @@ in
       system.activationScripts.etcNixosGit.text = ''
         if [ ! -d /etc/nixos/.git ]; then
           ${pkgs.coreutils}/bin/mkdir -p /etc/nixos
-          ${pkgs.git}/bin/git -C /etc/nixos init -b main
+          ${pkgs.gitMinimal}/bin/git -C /etc/nixos init -b main
         fi
-        ${pkgs.git}/bin/git -C /etc/nixos config receive.denyCurrentBranch updateInstead
+        ${pkgs.gitMinimal}/bin/git -C /etc/nixos config receive.denyCurrentBranch updateInstead
       '';
 
       age.secrets.nix_ci_token.file = ../../../../secrets/nix_ci_token.age;

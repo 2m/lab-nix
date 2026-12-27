@@ -8,21 +8,20 @@ let
   cfg = config.services.watcharr;
   jsonFormat = pkgs.formats.json { };
 
-  mergedSettings =
-    {
-      JWT_SECRET = "@JWT_SECRET@";
-      DEFAULT_COUNTRY = "US";
-      SIGNUP_ENABLED = true;
-    }
-    // cfg.settings
-    // {
-      HEADER_AUTH = {
-        enabled = cfg.headerAuth.enable;
-        headerName = cfg.headerAuth.headerName;
-        autoLogin = cfg.headerAuth.autoLogin;
-        logoutUrl = cfg.headerAuth.logoutUrl;
-      };
+  mergedSettings = {
+    JWT_SECRET = "@JWT_SECRET@";
+    DEFAULT_COUNTRY = "US";
+    SIGNUP_ENABLED = true;
+  }
+  // cfg.settings
+  // {
+    HEADER_AUTH = {
+      enabled = cfg.headerAuth.enable;
+      headerName = cfg.headerAuth.headerName;
+      autoLogin = cfg.headerAuth.autoLogin;
+      logoutUrl = cfg.headerAuth.logoutUrl;
     };
+  };
 
   settingsFile = jsonFormat.generate "watcharr-settings.json" mergedSettings;
 in

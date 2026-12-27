@@ -1,9 +1,9 @@
 { pkgs, ... }:
 let
   nixLdLibs = with pkgs; [
-    stdenv.cc.cc.lib   # libstdc++, libgcc_s
+    stdenv.cc.cc.lib # libstdc++, libgcc_s
     zlib
-    libusb1            # openocd
+    libusb1 # openocd
     ncurses
     expat
     libxml2
@@ -11,12 +11,15 @@ let
   ];
 in
 {
-  environment.systemPackages = [ pkgs.esphome pkgs.esphome-device-builder ];
+  environment.systemPackages = [
+    pkgs.esphome
+    pkgs.esphome-device-builder
+  ];
 
   systemd.services.esphome-device-builder = {
     wantedBy = [ "multi-user.target" ];
     after = [ "network.target" ];
-    path = [ pkgs.esphome ];  # builder shells out to the CLI to compile
+    path = [ pkgs.esphome ]; # builder shells out to the CLI to compile
     environment = {
       HOME = "/var/lib/esphome";
       PLATFORMIO_CORE_DIR = "/var/lib/esphome/.platformio";

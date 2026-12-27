@@ -1,11 +1,10 @@
 {
-  pkgs, ...
+  pkgs,
+  ...
 }:
 {
   home = {
-    packages =
-    with pkgs;
-    [
+    packages = with pkgs; [
       bat
       dua
       btop

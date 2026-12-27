@@ -1,6 +1,7 @@
 {
   config,
   matthew-hardware,
+  modulesPath,
   ...
 }:
 let
@@ -8,6 +9,7 @@ let
 in
 {
   imports = [
+    (modulesPath + "/profiles/perlless.nix")
     matthew-hardware.nixosModules."${device}"
     ../nixos
   ];

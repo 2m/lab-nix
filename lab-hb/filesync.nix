@@ -4,7 +4,10 @@ let
   retrodeckDir = "/mnt/storage/retrodeck";
 
   # do not propagate finder folders through syncthing
-  finderFolders = [ "(?d).DS_Store" "(?d)._*" ];
+  finderFolders = [
+    "(?d).DS_Store"
+    "(?d)._*"
+  ];
 in
 {
   services = {
