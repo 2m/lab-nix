@@ -37,8 +37,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    rtkbase-service = {
-      url = "./flakes/rtkbase-service";
+    rtkbase = {
+      url = "./flakes/rtkbase";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -181,7 +181,7 @@
               }
               inputs.agenix.nixosModules.default
               inputs.mikrotik-exporter.nixosModules.default
-              inputs.rtkbase-service.nixosModules.default
+              inputs.rtkbase.nixosModules.default
               inputs.chirpstack.nixosModules.chirpstack-network-server
               inputs.chirpstack.nixosModules.chirpstack-gateway-bridge
             ];
@@ -212,7 +212,7 @@
             modules = [
               ./gnss-base/configuration.nix
               inputs.agenix.nixosModules.default
-              inputs.rtkbase-service.nixosModules.default
+              inputs.rtkbase.nixosModules.default
               inputs.galmon-service.nixosModules.default
             ];
             specialArgs = inputs // {

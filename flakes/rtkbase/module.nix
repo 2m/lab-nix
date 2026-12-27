@@ -96,7 +96,7 @@ in
 
     package = lib.mkOption {
       type = lib.types.package;
-      default = pkgs.callPackage ../../pkgs/rtkbase {
+      default = pkgs.callPackage ./package.nix {
         rtklib = cfg.rtklibPackage;
       };
       description = "RTKBase package to run.";
@@ -104,7 +104,7 @@ in
 
     rtklibPackage = lib.mkOption {
       type = lib.types.package;
-      default = pkgs.callPackage ../../pkgs/rtklib { };
+      default = pkgs.callPackage ./rtklib.nix { };
       description = "Package providing str2str, rtkrcv and convbin.";
     };
 

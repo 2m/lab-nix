@@ -835,23 +835,23 @@
         "nixpkgs": "nixpkgs_5",
         "nixpkgs-patcher": "nixpkgs-patcher",
         "noctalia": "noctalia",
-        "rtkbase-service": "rtkbase-service",
+        "rtkbase": "rtkbase",
         "vicinae": "vicinae",
         "watcharr": "watcharr"
       }
     },
-    "rtkbase-service": {
+    "rtkbase": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "path": "./flakes/rtkbase-service",
+        "path": "./flakes/rtkbase",
         "type": "path"
       },
       "original": {
-        "path": "./flakes/rtkbase-service",
+        "path": "./flakes/rtkbase",
         "type": "path"
       },
       "parent": []
