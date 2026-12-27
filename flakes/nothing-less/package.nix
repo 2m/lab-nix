@@ -2,6 +2,7 @@
   lib,
   rustPlatform,
   fetchFromGitHub,
+  sqlite,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -16,6 +17,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   };
 
   cargoHash = "sha256-sc8vJtnRGhQQqgkeQiUP4Q/w5TtP08VWoAQ5byz5hPc=";
+
+  checkInputs = [ sqlite ];
 
   meta = {
     description = "TUI pager with advanced support for tabular data, inferring/swapping delimiters, and real-time event parsing";

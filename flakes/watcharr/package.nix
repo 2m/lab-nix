@@ -27,7 +27,7 @@ pkgs.buildGoModule {
   inherit src;
   modRoot = "server";
   subPackages = [ "." ];
-  vendorHash = "sha256-lvTgwS/Pr83c17JIMjfgbWtH258PmhwqhMAXmZ6c48A=";
+  vendorHash = "sha256-CN1OFyCG+x8ET1bczFp3o9Z4w3cZdcikOLZ57IljEfI=";
   env.CGO_ENABLED = 1;
   env.CGO_CFLAGS = "-D_LARGEFILE64_SOURCE";
   nativeBuildInputs = [ pkgs.pkg-config ];
