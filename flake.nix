@@ -189,20 +189,6 @@
               inherit vars;
             };
           };
-        lab-rpi3 =
-          let
-            vars = mkVars ./lab-rpi3/vars.nix;
-          in
-          inputs.nixpkgs-patcher.lib.nixosSystem {
-            system = vars.platform;
-            modules = [
-              inputs.musnix.nixosModules.musnix
-              ./lab-rpi3/configuration.nix
-            ];
-            specialArgs = inputs // {
-              inherit vars;
-            };
-          };
         gnss-base =
           let
             vars = mkVars ./gnss-base/vars.nix;
@@ -236,6 +222,24 @@
         lib.mapAttrs' (name: lib.nameValuePair "nur-${name}") (
           lib.filterAttrs (_: lib.isDerivation) (import ./nur.nix { inherit pkgs; })
         );
+
+      formatter = builtins.mapAttrs (_system: pkgs: pkgs.nixfmt-tree) inputs.nixpkgs.legacyPackages;
+
+      fmtCheck =
+        system:
+        let
+          pkgs = inputs.nixpkgs.legacyPackages.${system};
+          inherit (pkgs) lib;
+          nixFiles = lib.fileset.toSource {
+            root = ./.;
+            fileset = lib.fileset.fileFilter (file: file.hasExt "nix") ./.;
+          };
+        in
+        pkgs.runCommand "fmt-check" { } ''
+          cp -r --no-preserve=mode ${nixFiles} src
+          ${lib.getExe formatter.${system}} --ci --walk filesystem --tree-root src
+          touch $out
+        '';
     in
     {
       inherit nixosConfigurations;
@@ -267,7 +271,7 @@
           };
         };
 
-      formatter = builtins.mapAttrs (_system: pkgs: pkgs.nixfmt-tree) inputs.nixpkgs.legacyPackages;
+      inherit formatter;
 
       packages.aarch64-linux.gnss-base-image =
         nixosConfigurations.gnss-base.config.system.build.image-with-pmbr;
@@ -280,15 +284,21 @@
       };
 
       checks.x86_64-linux = {
+        fmt = fmtCheck "x86_64-linux";
         lab-hb = nixosConfigurations.lab-hb.config.system.build.toplevel;
       }
       // nurChecks "x86_64-linux";
 
       checks.aarch64-linux = {
+        fmt = fmtCheck "aarch64-linux";
         lab-rpi = nixosConfigurations.lab-rpi.config.system.build.toplevel;
         gnss-base = nixosConfigurations.gnss-base.config.system.build.toplevel;
         gnss-base-vm = nixosConfigurations.gnss-base-vm.config.system.build.toplevel;
       }
       // nurChecks "aarch64-linux";
+
+      checks.aarch64-darwin = {
+        fmt = fmtCheck "aarch64-darwin";
+      };
     };
 }

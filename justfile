@@ -63,3 +63,9 @@ onboard-gnss-base-vm:
     just fetch-system-key localhost gnss-base 2222
     just rekey rtkbase_position; just rekey nix_ci_token
     git cia "onboard gnss-base"
+
+fmt:
+    nix fmt
+
+fmt-check:
+    nix fmt -- --ci
