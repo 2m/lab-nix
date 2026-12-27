@@ -32,7 +32,7 @@ in
 
     package = lib.mkOption {
       type = lib.types.package;
-      default = pkgs.callPackage ../../pkgs/watcharr { };
+      default = pkgs.callPackage ./package.nix { };
       description = "watcharr package to run.";
     };
 

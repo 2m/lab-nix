@@ -44,7 +44,7 @@ pkgs.buildGoModule {
     description = "Self-hostable watched list (movies, TV, anime, games)";
     homepage = "https://watcharr.app";
     license = licenses.mit;
-    platforms = platforms.all;
-    mainProgram = "server";
+    platforms = platforms.linux;
+    mainProgram = "Watcharr";
   };
 }
