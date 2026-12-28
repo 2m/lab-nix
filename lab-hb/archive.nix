@@ -39,6 +39,10 @@ in
         };
         environmentFile = config.age.secrets.karakeep.path;
       };
+
+      restic.backups.borgbase.exclude = [
+        "/var/lib/karakeep-browser"
+      ];
     };
   };
 }

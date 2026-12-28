@@ -40,4 +40,10 @@ in
 
   # allow device remote builds
   networking.firewall.allowedTCPPorts = [ 6055 ];
+
+  # DynamicUser = true stores the actual state directory under /var/lib/private/esphome
+  services.restic.backups.borgbase.exclude = [
+    "/var/lib/esphome"
+    "/var/lib/private/esphome"
+  ];
 }

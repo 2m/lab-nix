@@ -30,6 +30,7 @@ in
       exclude = [
         "/var/lib/docker"
         "/var/lib/postgresql"
+        "/var/lib/redis-*"
         "/var/lib/systemd"
       ];
       passwordFile = config.age.secrets.restic_password.path; # encryption
