@@ -32,12 +32,6 @@
         enableDefaultPackages = lib.mkDefault false;
         fontconfig.enable = lib.mkDefault false;
       };
-
-      # Do not pin the ~340 MB nixpkgs source tree in /etc/nix/registry.json on servers
-      nixpkgs.flake = {
-        setFlakeRegistry = lib.mkDefault false;
-        setNixPath = lib.mkDefault false;
-      };
     })
   ];
 }
