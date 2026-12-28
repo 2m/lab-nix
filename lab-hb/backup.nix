@@ -21,6 +21,7 @@ in
       ];
       exclude = [
         "/var/lib/docker"
+        "/var/lib/systemd"
       ];
       passwordFile = config.age.secrets.restic_password.path; # encryption
       repositoryFile = config.age.secrets.restic_repository.path;
