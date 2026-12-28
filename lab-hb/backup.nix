@@ -13,14 +13,23 @@ in
   age.secrets.restic_gdrive_password.file = ../secrets/restic_gdrive_password.age;
   age.secrets.rclone_gdrive.file = ../secrets/rclone_gdrive.age;
 
+  services.postgresqlBackup = {
+    enable = true;
+    backupAll = true;
+    compression = "none"; # uncompressed SQL deduplicates much better in restic
+    startAt = "*-*-* 23:30:00"; # run before borgbase restic backup starts at 00:05
+  };
+
   services.restic.backups = {
     borgbase = {
       initialize = true;
       paths = [
         "/var/lib"
+        config.services.postgresqlBackup.location
       ];
       exclude = [
         "/var/lib/docker"
+        "/var/lib/postgresql"
         "/var/lib/systemd"
       ];
       passwordFile = config.age.secrets.restic_password.path; # encryption
@@ -107,6 +116,10 @@ in
     script = ''
       ${pkgs.coreutils}/bin/install -Dm600 ${config.age.secrets.rclone_gdrive.path} ${rcloneRuntimeConf}
     '';
+  };
+
+  systemd.services.postgresqlBackup = {
+    onFailure = [ "notify-ha-failure@%n.service" ];
   };
 
   systemd.services.restic-backups-borgbase = {
