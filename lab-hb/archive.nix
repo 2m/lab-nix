@@ -23,6 +23,12 @@ in
       group = "karakeep";
     };
 
+    # Required by karakeep-browser (headless Chromium) for page rendering/screenshots
+    fonts = {
+      enableDefaultPackages = true;
+      fontconfig.enable = true;
+    };
+
     services = {
       karakeep = {
         enable = true;
