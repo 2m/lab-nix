@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 let
   mkDnsEndpoint =
     {
@@ -152,6 +152,13 @@ let
   ];
 in
 {
+  lab.virtualHosts.gatus = {
+    subdomain = "status";
+    name = "Gatus";
+    group = "Monitoring";
+    port = config.services.gatus.settings.web.port;
+  };
+
   services.gatus = {
     enable = true;
     settings = {

@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 let
   nixLdLibs = with pkgs; [
     stdenv.cc.cc.lib # libstdc++, libgcc_s
@@ -11,6 +11,13 @@ let
   ];
 in
 {
+  lab.virtualHosts.esphome = {
+    subdomain = "esphome";
+    name = "ESPHome";
+    group = "Home";
+    port = config.services.esphome.port;
+  };
+
   environment.systemPackages = [
     pkgs.esphome
     pkgs.esphome-device-builder

@@ -1,13 +1,44 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  minifluxPort = config.services.miniflux.port;
+in
 {
   options = {
-    services.rss-bridge.envConf = lib.mkOption {
-      type = lib.types.str;
-      description = "Additional env variable config to pass to caddy";
+    services.miniflux.port = lib.mkOption {
+      type = lib.types.port;
+      description = "Port of the miniflux service";
+      default = 8280;
     };
   };
 
   config = {
+    lab.virtualHosts = {
+      miniflux = {
+        subdomain = "rss";
+        name = "Miniflux";
+        group = "Reading";
+        port = minifluxPort;
+      };
+      rss-bridge = {
+        subdomain = "web2rss";
+        name = "RSS-Bridge";
+        group = "Reading";
+        extraConfig = ''
+          php_fastcgi unix/${config.services.phpfpm.pools.rss-bridge.socket} {
+            env RSSBRIDGE_FILECACHE_PATH "${config.services.rss-bridge.config.FileCache.path}"
+            env RSSBRIDGE_SYSTEM_ENABLED_BRIDGES "*"
+          }
+          root * ${pkgs.rss-bridge}
+          file_server
+        '';
+      };
+    };
+
     age.secrets.miniflux = {
       file = ../secrets/miniflux.age;
       owner = "miniflux";
@@ -22,12 +53,12 @@
         adminCredentialsFile = config.age.secrets.miniflux.path;
 
         config = {
-          LISTEN_ADDR = "localhost:8280";
+          LISTEN_ADDR = "localhost:${toString minifluxPort}";
 
           OAUTH2_PROVIDER = "oidc";
           OAUTH2_CLIENT_ID = "miniflux";
-          OAUTH2_REDIRECT_URL = "https://rss.lab.2m.lt/oauth2/oidc/callback";
-          OAUTH2_OIDC_DISCOVERY_ENDPOINT = "https://dex.lab.2m.lt";
+          OAUTH2_REDIRECT_URL = "${config.lab.virtualHosts.miniflux.url}/oauth2/oidc/callback";
+          OAUTH2_OIDC_DISCOVERY_ENDPOINT = config.lab.virtualHosts.dex.url;
           OAUTH2_USER_CREATION = 1;
 
           METRICS_COLLECTOR = 1;
@@ -41,10 +72,6 @@
         enable = true;
         webserver = "caddy"; # use "caddy" user and group
         virtualHost = null; # this disables auto configuration of caddy
-        envConf = ''
-          env RSSBRIDGE_FILECACHE_PATH "${config.services.rss-bridge.config.FileCache.path}"
-          env RSSBRIDGE_SYSTEM_ENABLED_BRIDGES "*"
-        '';
       };
     };
   };

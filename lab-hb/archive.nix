@@ -29,6 +29,13 @@ in
       fontconfig.enable = true;
     };
 
+    lab.virtualHosts.karakeep = {
+      subdomain = "archive";
+      name = "Karakeep";
+      group = "Reading";
+      inherit port;
+    };
+
     services = {
       karakeep = {
         enable = true;

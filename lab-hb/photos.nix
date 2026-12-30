@@ -9,6 +9,13 @@ let
   mlPort = 3004; # avoid conflict with karakeep on 3003
 in
 {
+  lab.virtualHosts.immich = {
+    subdomain = "photos";
+    name = "Immich";
+    group = "Media";
+    port = config.services.immich.port;
+  };
+
   services.immich = {
     enable = true;
     mediaLocation = "/mnt/storage/immich";

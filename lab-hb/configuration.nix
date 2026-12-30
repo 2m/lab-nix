@@ -12,6 +12,7 @@
     ./automation.nix
     ./backup.nix
     ./books.nix
+    ./dashboard.nix
     ./esphome.nix
     ./filesync.nix
     ./hardware-configuration.nix
@@ -79,13 +80,48 @@
 
   age.secrets.watcharr_jwt_secret.file = ../secrets/watcharr_jwt_secret.age;
 
+  lab.virtualHosts = {
+    thelounge = {
+      subdomain = "irc";
+      name = "The Lounge";
+      group = "Tools";
+      port = config.services.thelounge.port;
+    };
+    lubelogger = {
+      subdomain = "cars";
+      name = "LubeLogger";
+      group = "Tools";
+      port = config.services.lubelogger.port;
+    };
+    dawarich = {
+      subdomain = "track";
+      name = "Dawarich";
+      group = "Tools";
+      port = config.services.dawarich.webPort;
+    };
+    watcharr = {
+      subdomain = "watchlist";
+      name = "Watcharr";
+      group = "Media";
+      port = config.services.watcharr.uiPort;
+      oauth2Proxy = true;
+    };
+    watcharr-basic = {
+      subdomain = "watchlist-basic";
+      name = "Watcharr (Basic)";
+      group = "Media";
+      port = config.services.watcharr.uiPort;
+      stripAuthHeader = true;
+    };
+  };
+
   services = {
     thelounge.enable = true;
     lubelogger.enable = true;
     dawarich = {
       enable = true;
       configureNginx = false;
-      localDomain = "track.${vars.fqdn}";
+      localDomain = config.lab.virtualHosts.dawarich.fqdn;
       webPort = 7000;
     };
     intel-gpu-exporter.enable = true;
@@ -96,7 +132,7 @@
         enable = true;
         headerName = "X-User";
         autoLogin = true;
-        logoutUrl = "https://oauth.${vars.fqdn}/oauth2/sign_out?rd=https%3A%2F%2F${vars.fqdn}";
+        logoutUrl = "${config.lab.virtualHosts.oauth2-proxy.url}/oauth2/sign_out?rd=https%3A%2F%2F${vars.fqdn}";
       };
     };
   };

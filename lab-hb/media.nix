@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  vars,
   ...
 }:
 let
@@ -14,6 +13,39 @@ let
   };
 in
 {
+  lab.virtualHosts = {
+    jellyfin = {
+      subdomain = "jelly";
+      name = "Jellyfin";
+      group = "Media";
+      port = config.nixflix.jellyfin.network.internalHttpPort;
+    };
+    radarr = {
+      subdomain = "radarr";
+      name = "Radarr";
+      group = "Media";
+      port = config.nixflix.radarr.config.hostConfig.port;
+    };
+    lidarr = {
+      subdomain = "lidarr";
+      name = "Lidarr";
+      group = "Media";
+      port = config.nixflix.lidarr.config.hostConfig.port;
+    };
+    prowlarr = {
+      subdomain = "prowlarr";
+      name = "Prowlarr";
+      group = "Media";
+      port = config.nixflix.prowlarr.config.hostConfig.port;
+    };
+    qbittorrent = {
+      subdomain = "torrents";
+      name = "qBittorrent";
+      group = "Media";
+      port = config.services.qbittorrent.webuiPort;
+    };
+  };
+
   age.secrets = {
     jellyfin_api_key.file = ../secrets/jellyfin_api_key.age;
     jellyfin_admin_password.file = ../secrets/jellyfin_admin_password.age;
@@ -145,7 +177,7 @@ in
 
     radarr = {
       enable = true;
-      settings.server.allowedHosts = "radarr.${vars.fqdn},localhost,127.0.0.1";
+      settings.server.allowedHosts = "${config.lab.virtualHosts.radarr.fqdn},localhost,127.0.0.1";
       config = {
         apiKey._secret = config.age.secrets.radarr_api_key.path;
         hostConfig = arrHostConfig;
@@ -154,7 +186,7 @@ in
 
     lidarr = {
       enable = true;
-      settings.server.allowedHosts = "lidarr.${vars.fqdn},localhost,127.0.0.1";
+      settings.server.allowedHosts = "${config.lab.virtualHosts.lidarr.fqdn},localhost,127.0.0.1";
       config = {
         apiKey._secret = config.age.secrets.lidarr_api_key.path;
         hostConfig = arrHostConfig;
@@ -169,7 +201,7 @@ in
 
     prowlarr = {
       enable = true;
-      settings.server.allowedHosts = "prowlarr.${vars.fqdn},localhost,127.0.0.1";
+      settings.server.allowedHosts = "${config.lab.virtualHosts.prowlarr.fqdn},localhost,127.0.0.1";
       config = {
         apiKey._secret = config.age.secrets.prowlarr_api_key.path;
         hostConfig = arrHostConfig;

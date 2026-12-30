@@ -3,6 +3,13 @@ let
   dataDir = "/var/lib/cook-cli";
 in
 {
+  lab.virtualHosts.cook-cli = {
+    subdomain = "cook";
+    name = "CookCLI";
+    group = "Tools";
+    port = config.services.cook-cli.port;
+  };
+
   services = {
     cook-cli.enable = true;
 
@@ -25,6 +32,6 @@ in
   };
 
   systemd.services.cook-cli.serviceConfig.ExecStart = lib.mkForce ''
-    ${lib.getExe config.services.cook-cli.package} server --host --port ${toString config.services.cook-cli.port} --cors-origin https://cook.lab.2m.lt ${config.services.cook-cli.basePath}
+    ${lib.getExe config.services.cook-cli.package} server --host --port ${toString config.services.cook-cli.port} --cors-origin ${config.lab.virtualHosts.cook-cli.url} ${config.services.cook-cli.basePath}
   '';
 }

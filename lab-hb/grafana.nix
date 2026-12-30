@@ -5,6 +5,13 @@
 }:
 
 {
+  lab.virtualHosts.grafana = {
+    subdomain = "mon";
+    name = "Grafana";
+    group = "Monitoring";
+    port = config.services.grafana.settings.server.http_port;
+  };
+
   age.secrets.grafana_secret_key = {
     file = ../secrets/grafana_secret_key.age;
     owner = "grafana";

@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ config, lib, ... }:
 {
   options = {
     services.music-assistant.port = lib.mkOption {
@@ -9,6 +9,13 @@
   };
 
   config = {
+    lab.virtualHosts.music-assistant = {
+      subdomain = "music";
+      name = "Music Assistant";
+      group = "Media";
+      port = config.services.music-assistant.port;
+    };
+
     services.music-assistant = {
       enable = true;
       openFirewall = true;

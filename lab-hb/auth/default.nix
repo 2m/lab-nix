@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  vars,
   ...
 }:
 let
@@ -30,11 +31,40 @@ in
     age.secrets.oauth2_proxy.file = ../../secrets/oauth2_proxy.age;
     age.secrets.oauth2_proxy_cookie_secret.file = ../../secrets/oauth2_proxy_cookie_secret.age;
 
+    lab.virtualHosts = {
+      dex = {
+        subdomain = "dex";
+        name = "Dex";
+        group = "Auth";
+        port = 5556;
+      };
+      oauth2-proxy = {
+        subdomain = "oauth";
+        name = "OAuth2 Proxy";
+        group = "Auth";
+        port = config.services.oauth2-proxy.port;
+        extraLinks = [
+          {
+            title = "OAuth2 Login";
+            path = "/oauth2/sign_in";
+          }
+          {
+            title = "OAuth2 Headers";
+            path = "/oauth2/auth";
+          }
+          {
+            title = "OAuth2 Logout";
+            path = "/oauth2/sign_out";
+          }
+        ];
+      };
+    };
+
     services = {
       dex = {
         enable = true;
         settings = {
-          issuer = "https://dex.lab.2m.lt";
+          issuer = config.lab.virtualHosts.dex.url;
           storage = {
             type = "sqlite3";
             config.file = "/var/lib/dex/dex.db";
@@ -48,13 +78,13 @@ in
               id = "miniflux";
               name = "Miniflux";
               secretEnv = "OIDC_SECRET_MINIFLUX";
-              redirectURIs = [ "https://rss.lab.2m.lt/oauth2/oidc/callback" ];
+              redirectURIs = [ "${config.lab.virtualHosts.miniflux.url}/oauth2/oidc/callback" ];
             }
             {
               id = "oauth2-proxy";
               name = "OAuth2 Proxy";
               secretEnv = "OIDC_SECRET_OAUTH2_PROXY";
-              redirectURIs = [ "https://oauth.lab.2m.lt/oauth2/callback" ];
+              redirectURIs = [ "${config.lab.virtualHosts.oauth2-proxy.url}/oauth2/callback" ];
             }
           ];
 
@@ -89,13 +119,13 @@ in
         enable = true;
 
         provider = "oidc";
-        oidcIssuerUrl = "https://dex.lab.2m.lt";
+        oidcIssuerUrl = config.lab.virtualHosts.dex.url;
 
         clientID = "oauth2-proxy";
         keyFile = config.age.secrets.oauth2_proxy.path;
 
         httpAddress = "http://127.0.0.1:${toString config.services.oauth2-proxy.port}";
-        redirectURL = "https://oauth.lab.2m.lt/oauth2/callback";
+        redirectURL = "${config.lab.virtualHosts.oauth2-proxy.url}/oauth2/callback";
 
         scope = "openid email profile";
         email.domains = [ "*" ];
@@ -107,7 +137,7 @@ in
 
         cookie = {
           name = "_oauth2_proxy_v2";
-          domain = "lab.2m.lt";
+          domain = vars.fqdn;
           secretFile = config.age.secrets.oauth2_proxy_cookie_secret.path;
         };
         extraConfig = {
@@ -118,7 +148,7 @@ in
 
           oidc-email-claim = "name"; # place dex username to X-Auth-Request-Email header
           set-xauthrequest = true; # set X-Auth-Request-Email header after auth
-          whitelist-domain = ".lab.2m.lt"; # so url from ?rd is accepted
+          whitelist-domain = ".${vars.fqdn}"; # so url from ?rd is accepted
         };
       };
     };
