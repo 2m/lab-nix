@@ -1,8 +1,11 @@
 {
   config,
+  self,
   ...
 }:
-
+let
+  labRpiServices = self.nixosConfigurations.lab-rpi.config.lab.services;
+in
 {
   # Default port: 8428
   services.victoriametrics = {
@@ -19,9 +22,9 @@
           static_configs = [
             {
               targets = [
-                "127.0.0.1:9100"
+                "127.0.0.1:${toString config.services.prometheus.exporters.node.port}"
                 "127.0.0.1:${toString config.services.intel-gpu-exporter.port}"
-                "lab-rpi.2m.lt:9100"
+                "${labRpiServices.node-exporter.url}/metrics"
               ];
               labels.type = "node";
             }
@@ -47,17 +50,23 @@
         {
           job_name = "mikrotik";
           scrape_interval = "30s";
-          static_configs = [ { targets = [ "http://lab-rpi.2m.lt:49090/metrics" ]; } ];
+          static_configs = [ { targets = [ "${labRpiServices.mikrotik.url}/metrics" ]; } ];
         }
         {
           job_name = "miniflux";
           scrape_interval = "60s";
-          static_configs = [ { targets = [ "${config.lab.virtualHosts.miniflux.url}/metrics" ]; } ];
+          static_configs = [ { targets = [ "${config.lab.services.miniflux.url}/metrics" ]; } ];
         }
         {
           job_name = "gatus";
           scrape_interval = "60s";
-          static_configs = [ { targets = [ "${config.lab.virtualHosts.gatus.url}/metrics" ]; } ];
+          static_configs = [
+            {
+              targets = [
+                "${config.lab.services.gatus.url}/metrics"
+              ];
+            }
+          ];
         }
       ];
     };

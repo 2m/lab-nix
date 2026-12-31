@@ -29,7 +29,7 @@ in
       fontconfig.enable = true;
     };
 
-    lab.virtualHosts.karakeep = {
+    lab.services.karakeep = {
       subdomain = "archive";
       name = "Karakeep";
       group = "Reading";

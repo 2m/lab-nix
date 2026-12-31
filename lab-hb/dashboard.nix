@@ -1,12 +1,17 @@
 {
   config,
   lib,
+  self,
   ...
 }:
 let
-  dashboardHosts = lib.filter (vh: vh.name != null) (lib.attrValues config.lab.virtualHosts);
+  allServices =
+    lib.attrValues config.lab.services
+    ++ lib.attrValues self.nixosConfigurations.lab-rpi.config.lab.services;
 
-  groupedHosts = lib.groupBy (vh: vh.group) dashboardHosts;
+  dashboardServices = lib.filter (s: s.name != null) allServices;
+
+  groupedServices = lib.groupBy (s: s.group) dashboardServices;
 
   groupOrder = [
     "Media"
@@ -18,31 +23,31 @@ let
   ];
 
   orderedGroupNames =
-    lib.filter (g: groupedHosts ? ${g}) groupOrder
+    lib.filter (g: groupedServices ? ${g}) groupOrder
     ++ lib.sort (a: b: a < b) (
-      lib.filter (g: !(builtins.elem g groupOrder)) (builtins.attrNames groupedHosts)
+      lib.filter (g: !(builtins.elem g groupOrder)) (builtins.attrNames groupedServices)
     );
 
   mkLinks =
-    vh:
+    service:
     [
       {
-        title = vh.name;
-        url = vh.url;
+        title = service.name;
+        url = service.url;
       }
     ]
     ++ map (extra: {
       inherit (extra) title;
-      url = "${vh.url}${extra.path}";
-    }) vh.extraLinks;
+      url = "${service.url}${extra.path}";
+    }) service.extraLinks;
 
   bookmarkGroups = map (groupName: {
     title = groupName;
-    links = lib.concatMap mkLinks (lib.sort (a: b: a.name < b.name) groupedHosts.${groupName});
+    links = lib.concatMap mkLinks (lib.sort (a: b: a.name < b.name) groupedServices.${groupName});
   }) orderedGroupNames;
 in
 {
-  lab.virtualHosts.dashboard = {
+  lab.services.dashboard = {
     subdomain = null;
     port = config.services.glance.settings.server.port;
   };

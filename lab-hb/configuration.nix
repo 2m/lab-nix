@@ -16,7 +16,6 @@
     ./esphome.nix
     ./filesync.nix
     ./hardware-configuration.nix
-    ./frontend.nix
     ./grafana.nix
     ./history.nix
     ./media.nix
@@ -80,7 +79,7 @@
 
   age.secrets.watcharr_jwt_secret.file = ../secrets/watcharr_jwt_secret.age;
 
-  lab.virtualHosts = {
+  lab.services = {
     thelounge = {
       subdomain = "irc";
       name = "The Lounge";
@@ -121,7 +120,7 @@
     dawarich = {
       enable = true;
       configureNginx = false;
-      localDomain = config.lab.virtualHosts.dawarich.fqdn;
+      localDomain = config.lab.services.dawarich.fqdn;
       webPort = 7000;
     };
     intel-gpu-exporter.enable = true;
@@ -132,7 +131,7 @@
         enable = true;
         headerName = "X-User";
         autoLogin = true;
-        logoutUrl = "${config.lab.virtualHosts.oauth2-proxy.url}/oauth2/sign_out?rd=https%3A%2F%2F${vars.fqdn}";
+        logoutUrl = "${config.lab.services.oauth2-proxy.url}/oauth2/sign_out?rd=https%3A%2F%2F${vars.fqdn}";
       };
     };
   };

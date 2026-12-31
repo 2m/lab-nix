@@ -9,7 +9,7 @@
   };
 
   config = {
-    lab.virtualHosts.music-assistant = {
+    lab.services.music-assistant = {
       subdomain = "music";
       name = "Music Assistant";
       group = "Media";

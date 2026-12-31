@@ -55,7 +55,7 @@ in
       group = "searx";
     };
 
-    lab.virtualHosts.searx = {
+    lab.services.searx = {
       subdomain = "search";
       name = "SearXNG";
       group = "Tools";
@@ -70,7 +70,7 @@ in
             cp ${urlLinkEngine} $out/${pkgs.searxng.pythonModule.sitePackages}/searx/engines/url_link.py
           '';
         });
-        domain = config.lab.virtualHosts.searx.fqdn;
+        domain = config.lab.services.searx.fqdn;
         settings = {
           server.port = port;
           server.secret_key = "$SEARX_SECRET_KEY";

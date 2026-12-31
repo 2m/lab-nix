@@ -11,7 +11,7 @@ let
   ];
 in
 {
-  lab.virtualHosts.esphome = {
+  lab.services.esphome = {
     subdomain = "esphome";
     name = "ESPHome";
     group = "Home";

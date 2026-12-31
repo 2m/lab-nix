@@ -152,7 +152,7 @@ let
   ];
 in
 {
-  lab.virtualHosts.gatus = {
+  lab.services.gatus = {
     subdomain = "status";
     name = "Gatus";
     group = "Monitoring";

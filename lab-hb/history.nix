@@ -1,6 +1,6 @@
 { config, ... }:
 {
-  lab.virtualHosts.nogon = {
+  lab.services.nogon = {
     subdomain = "hist";
     name = "Nogon";
     group = "Reading";
@@ -13,7 +13,7 @@
     settings = {
       server = {
         address = "127.0.0.1:4433";
-        base_url = "${config.lab.virtualHosts.nogon.url}/";
+        base_url = "${config.lab.services.nogon.url}/";
       };
     };
   };

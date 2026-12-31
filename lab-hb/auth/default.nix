@@ -31,7 +31,7 @@ in
     age.secrets.oauth2_proxy.file = ../../secrets/oauth2_proxy.age;
     age.secrets.oauth2_proxy_cookie_secret.file = ../../secrets/oauth2_proxy_cookie_secret.age;
 
-    lab.virtualHosts = {
+    lab.services = {
       dex = {
         subdomain = "dex";
         name = "Dex";
@@ -64,7 +64,7 @@ in
       dex = {
         enable = true;
         settings = {
-          issuer = config.lab.virtualHosts.dex.url;
+          issuer = config.lab.services.dex.url;
           storage = {
             type = "sqlite3";
             config.file = "/var/lib/dex/dex.db";
@@ -78,13 +78,13 @@ in
               id = "miniflux";
               name = "Miniflux";
               secretEnv = "OIDC_SECRET_MINIFLUX";
-              redirectURIs = [ "${config.lab.virtualHosts.miniflux.url}/oauth2/oidc/callback" ];
+              redirectURIs = [ "${config.lab.services.miniflux.url}/oauth2/oidc/callback" ];
             }
             {
               id = "oauth2-proxy";
               name = "OAuth2 Proxy";
               secretEnv = "OIDC_SECRET_OAUTH2_PROXY";
-              redirectURIs = [ "${config.lab.virtualHosts.oauth2-proxy.url}/oauth2/callback" ];
+              redirectURIs = [ "${config.lab.services.oauth2-proxy.url}/oauth2/callback" ];
             }
           ];
 
@@ -119,13 +119,13 @@ in
         enable = true;
 
         provider = "oidc";
-        oidcIssuerUrl = config.lab.virtualHosts.dex.url;
+        oidcIssuerUrl = config.lab.services.dex.url;
 
         clientID = "oauth2-proxy";
         keyFile = config.age.secrets.oauth2_proxy.path;
 
         httpAddress = "http://127.0.0.1:${toString config.services.oauth2-proxy.port}";
-        redirectURL = "${config.lab.virtualHosts.oauth2-proxy.url}/oauth2/callback";
+        redirectURL = "${config.lab.services.oauth2-proxy.url}/oauth2/callback";
 
         scope = "openid email profile";
         email.domains = [ "*" ];

@@ -9,7 +9,7 @@ let
   mlPort = 3004; # avoid conflict with karakeep on 3003
 in
 {
-  lab.virtualHosts.immich = {
+  lab.services.immich = {
     subdomain = "photos";
     name = "Immich";
     group = "Media";

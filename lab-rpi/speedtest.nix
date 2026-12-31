@@ -1,6 +1,5 @@
 {
   pkgs,
-  vars,
   ...
 }:
 let
@@ -15,17 +14,18 @@ in
     speedtest-cli
   ];
 
-  services.caddy = {
-    package = pkgs.caddy.withPlugins {
-      plugins = [ "github.com/aksdb/caddy-cgi/v2@v2.2.7" ];
-      hash = "sha256-xuVkHpWh2riMqYWmfxHIRzdi19Gl0rruZG7tCvDuhks=";
-    };
-    virtualHosts."https://speedtest.${vars.fqdn}".extraConfig = ''
+  lab.services.speedtest = {
+    subdomain = "speedtest";
+    extraConfig = ''
       route {
         cgi * ${speedtest-cgi}/bin/speedtest-cgi
       }
-      ${vars.tlsConfig}
     '';
+  };
+
+  services.caddy.package = pkgs.caddy.withPlugins {
+    plugins = [ "github.com/aksdb/caddy-cgi/v2@v2.2.7" ];
+    hash = "sha256-xuVkHpWh2riMqYWmfxHIRzdi19Gl0rruZG7tCvDuhks=";
   };
 
   environment.etc = {

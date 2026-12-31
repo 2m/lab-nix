@@ -24,7 +24,7 @@ in
   };
 
   config = {
-    lab.virtualHosts.syncthing = {
+    lab.services.syncthing = {
       subdomain = "st";
       name = "Syncthing";
       group = "Tools";

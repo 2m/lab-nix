@@ -13,7 +13,7 @@ let
   };
 in
 {
-  lab.virtualHosts = {
+  lab.services = {
     jellyfin = {
       subdomain = "jelly";
       name = "Jellyfin";
@@ -177,7 +177,7 @@ in
 
     radarr = {
       enable = true;
-      settings.server.allowedHosts = "${config.lab.virtualHosts.radarr.fqdn},localhost,127.0.0.1";
+      settings.server.allowedHosts = "${config.lab.services.radarr.fqdn},localhost,127.0.0.1";
       config = {
         apiKey._secret = config.age.secrets.radarr_api_key.path;
         hostConfig = arrHostConfig;
@@ -186,7 +186,7 @@ in
 
     lidarr = {
       enable = true;
-      settings.server.allowedHosts = "${config.lab.virtualHosts.lidarr.fqdn},localhost,127.0.0.1";
+      settings.server.allowedHosts = "${config.lab.services.lidarr.fqdn},localhost,127.0.0.1";
       config = {
         apiKey._secret = config.age.secrets.lidarr_api_key.path;
         hostConfig = arrHostConfig;
@@ -201,7 +201,7 @@ in
 
     prowlarr = {
       enable = true;
-      settings.server.allowedHosts = "${config.lab.virtualHosts.prowlarr.fqdn},localhost,127.0.0.1";
+      settings.server.allowedHosts = "${config.lab.services.prowlarr.fqdn},localhost,127.0.0.1";
       config = {
         apiKey._secret = config.age.secrets.prowlarr_api_key.path;
         hostConfig = arrHostConfig;

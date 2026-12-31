@@ -17,7 +17,7 @@ in
   };
 
   config = {
-    lab.virtualHosts = {
+    lab.services = {
       miniflux = {
         subdomain = "rss";
         name = "Miniflux";
@@ -57,8 +57,8 @@ in
 
           OAUTH2_PROVIDER = "oidc";
           OAUTH2_CLIENT_ID = "miniflux";
-          OAUTH2_REDIRECT_URL = "${config.lab.virtualHosts.miniflux.url}/oauth2/oidc/callback";
-          OAUTH2_OIDC_DISCOVERY_ENDPOINT = config.lab.virtualHosts.dex.url;
+          OAUTH2_REDIRECT_URL = "${config.lab.services.miniflux.url}/oauth2/oidc/callback";
+          OAUTH2_OIDC_DISCOVERY_ENDPOINT = config.lab.services.dex.url;
           OAUTH2_USER_CREATION = 1;
 
           METRICS_COLLECTOR = 1;

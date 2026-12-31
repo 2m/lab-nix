@@ -1,5 +1,15 @@
 { ... }:
+let
+  apiPort = 8080;
+in
 {
+  lab.services.chirpstack = {
+    subdomain = "chirpstack";
+    name = "ChirpStack";
+    group = "Home";
+    port = apiPort;
+  };
+
   services.chirpstack-network-server = {
     enable = true;
     settings = {
@@ -36,7 +46,7 @@
   networking = {
     firewall = {
       allowedUDPPorts = [ 1700 ]; # required for chirpstack-gateway-bridge
-      allowedTCPPorts = [ 8080 ]; # required for hassio gRPC access
+      allowedTCPPorts = [ apiPort ]; # required for hassio gRPC access
     };
   };
 

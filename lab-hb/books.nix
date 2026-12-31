@@ -1,6 +1,6 @@
 { config, ... }:
 {
-  lab.virtualHosts = {
+  lab.services = {
     calibre = {
       subdomain = "books";
       name = "Calibre";

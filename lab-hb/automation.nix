@@ -4,7 +4,7 @@
   ...
 }:
 {
-  lab.virtualHosts.n8n = {
+  lab.services.n8n = {
     subdomain = "atm";
     name = "n8n";
     group = "Home";
@@ -14,7 +14,7 @@
   services.n8n = {
     enable = true;
     environment = {
-      N8N_WEBHOOK_URL = "${config.lab.virtualHosts.n8n.url}/";
+      N8N_WEBHOOK_URL = "${config.lab.services.n8n.url}/";
     };
   };
 

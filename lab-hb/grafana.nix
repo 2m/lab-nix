@@ -5,7 +5,7 @@
 }:
 
 {
-  lab.virtualHosts.grafana = {
+  lab.services.grafana = {
     subdomain = "mon";
     name = "Grafana";
     group = "Monitoring";

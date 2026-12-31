@@ -4,6 +4,17 @@
 }:
 
 {
+  lab.services = {
+    mikrotik = {
+      subdomain = "mikrotik";
+      port = config.services.prometheus.exporters.mikrotikViaMktxp.port;
+    };
+    node-exporter = {
+      subdomain = "node-exporter";
+      port = config.services.prometheus.exporters.node.port;
+    };
+  };
+
   age.secrets.router_mktxp = {
     file = ../secrets/router_mktxp.age;
     owner = config.services.prometheus.exporters.mikrotikViaMktxp.user;
