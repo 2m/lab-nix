@@ -19,16 +19,36 @@
         "speed" : "unset"
       },
       "scrolling" : {
-        "acceleration" : {
-          "vertical" : 1
-        },
-        "distance" : {
-          "vertical" : "auto"
+        "acceleration" : 1,
+        "distance" : "auto",
+        "modifiers" : {
+          "horizontal" : {
+            "command" : {
+              "type" : "auto"
+            },
+            "shift" : {
+              "type" : "auto"
+            }
+          },
+          "vertical" : {
+            "shift" : {
+              "type" : "alterOrientation"
+            }
+          }
         },
         "reverse" : {
           "vertical" : true
         },
         "smoothed" : {
+          "horizontal" : {
+            "acceleration" : 1.1,
+            "bouncing" : true,
+            "enabled" : true,
+            "inertia" : 0.74,
+            "preset" : "easeInOut",
+            "response" : 0.68,
+            "speed" : 1.02
+          },
           "vertical" : {
             "acceleration" : 1.1,
             "bouncing" : true,
@@ -39,9 +59,7 @@
             "speed" : 1.02
           }
         },
-        "speed" : {
-          "vertical" : 0
-        }
+        "speed" : 0
       }
     },
     {
